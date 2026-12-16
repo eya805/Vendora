@@ -1,10 +1,10 @@
 // Local test-only values. Production has no defaults: JWT_SECRET and
 // DATABASE_URL are required, and no operator is seeded anywhere.
 process.env.JWT_SECRET='test-secret-at-least-32-characters-long';
-process.env.UPLOAD_DIR=`/tmp/vendora-api-tests-${process.pid}`;
 import request from 'supertest';
 import { randomUUID } from 'node:crypto';
-import { createPgliteDb, type Db } from '../src/db/client.js';
+import type { Db } from '../src/db/client.js';
+import { createPgliteDb } from '../src/db/pglite.js';
 import { createApp } from '../src/app.js';
 import { seedPlatform } from '../src/db/seed-data.js';
 import { bootstrapAdmin } from '../src/db/bootstrap-admin.js';

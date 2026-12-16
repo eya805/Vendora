@@ -15,6 +15,12 @@ CREATE INDEX IF NOT EXISTS invoices_tenant_kind ON invoices(tenant_id,kind,creat
 CREATE TABLE IF NOT EXISTS invoice_lines(id uuid PRIMARY KEY, tenant_id uuid NOT NULL, invoice_id uuid NOT NULL REFERENCES invoices(id), product_id uuid NOT NULL, data jsonb NOT NULL DEFAULT '{}', returned_milli bigint NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS entities(id uuid PRIMARY KEY, tenant_id uuid, kind text NOT NULL, status text, version int NOT NULL DEFAULT 1, data jsonb NOT NULL DEFAULT '{}', created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS entities_tenant_kind ON entities(tenant_id,kind,created_at);
+-- File bytes live in the database, not on a local disk: a serverless
+-- instance has no durable filesystem, and receipts must survive redeploys.
+-- The file entity (kind='file') keeps purpose/mime/state/tokens; this row is
+-- the content only, tenant-stamped so reads can re-check scope. Small free
+-- databases fill up with these rows first; object storage is the later move.
+CREATE TABLE IF NOT EXISTS file_contents(file_id uuid PRIMARY KEY REFERENCES entities(id) ON DELETE CASCADE, tenant_id uuid, content bytea NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS idempotency_keys(scope text NOT NULL, actor_id text NOT NULL, tenant_id text NOT NULL DEFAULT '', operation_id text NOT NULL, path text NOT NULL, key text NOT NULL, request_hash text NOT NULL, state text NOT NULL DEFAULT 'in_progress', status int, response jsonb, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(scope,actor_id,tenant_id,operation_id,path,key));
 CREATE TABLE IF NOT EXISTS audit_log(id uuid PRIMARY KEY, tenant_id uuid, actor text NOT NULL, action text NOT NULL, reference text NOT NULL, result text NOT NULL, reason text, data jsonb NOT NULL DEFAULT '{}', created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS operators(id uuid PRIMARY KEY, email text NOT NULL UNIQUE, name text NOT NULL, password_hash text NOT NULL, role text NOT NULL, state text NOT NULL DEFAULT 'active', version int NOT NULL DEFAULT 1, last_access_at timestamptz, created_at timestamptz NOT NULL DEFAULT now());

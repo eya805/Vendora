@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import type { Db } from '../db/client.js';
 import { uuid, err, nowIso } from '../shared/core.js';
 
@@ -36,21 +34,58 @@ export async function entUpdate(db:Db,row:any,data:any,status?:string){
   if(!rows[0])throw err.conflict('STALE_VERSION','البيانات اتغيرت، حدّث وحاول تاني.');
   return rows[0];
 }
-// --- local file storage boundary -------------------------------------------
-// Files are stored under server-generated names inside UPLOAD_DIR only.
-// Client-supplied names never reach the filesystem path, and any path read
-// back from the database is re-checked against the directory before use.
-export const uploadDir=()=>path.resolve(process.env.UPLOAD_DIR||'./uploads');
-export function uploadPathFor(serverName:string){
-  const dir=uploadDir();fs.mkdirSync(dir,{recursive:true});
-  const resolved=path.resolve(dir,path.basename(serverName));
-  if(path.dirname(resolved)!==dir)throw err.validation('اسم ملف غير صالح.');
-  return resolved;
+// --- file storage: database bytes, never a local disk ----------------------
+// A Vercel function has no durable filesystem, so uploads, imports, exports
+// and invoice printouts all keep their bytes in file_contents (bytea), keyed
+// by the kind='file' entity that carries purpose/mime/state/tokens. Client
+// names never become storage names, and every read re-checks the tenant.
+// UPLOAD_DIR is gone: nothing reads it any more.
+//
+// Size: the contract allows 20MiB and a local/long-running server keeps that.
+// A Vercel function's request (and unstreamed response) body stops at 4.5MB,
+// so there the file limit is 4MiB, enforced at reservation, at the raw body
+// parser and again here for server-generated files, with an Arabic message
+// instead of the platform's bare 413.
+export const onVercel = () => Boolean(process.env.VERCEL);
+export const LOCAL_MAX_FILE_BYTES = 20 * 1024 * 1024;
+export const VERCEL_MAX_FILE_BYTES = 4 * 1024 * 1024;
+export const maxFileBytes = () => onVercel() ? VERCEL_MAX_FILE_BYTES : LOCAL_MAX_FILE_BYTES;
+export const fileTooLargeMessage = () =>
+  `الملف أكبر من الحد المسموح هنا (${onVercel() ? '٤' : '٢٠'} ميجابايت). صغّره أو اضغطه وحاول تاني.`;
+export function assertFileSize(sizeBytes: number) {
+  if (!Number.isInteger(sizeBytes) || sizeBytes < 1 || sizeBytes > maxFileBytes())
+    throw err.validation(fileTooLargeMessage(), [{ field: 'sizeBytes', message: 'حجم غير صالح.' }]);
 }
-export function safeStoredPath(stored:any):string|null{
-  if(typeof stored!=='string'||!stored)return null;
-  const dir=uploadDir();const resolved=path.resolve(stored);
-  return path.dirname(resolved)===dir?resolved:null;
+export async function putFileContent(db: Db, fileId: string, tenantId: string | null, content: Buffer) {
+  assertFileSize(content.length);
+  await db.query(
+    `INSERT INTO file_contents(file_id,tenant_id,content) VALUES($1,$2,$3)
+     ON CONFLICT(file_id) DO UPDATE SET tenant_id=EXCLUDED.tenant_id,content=EXCLUDED.content`,
+    [fileId, tenantId, content]);
+}
+export async function getFileContent(db: Db, fileId: string, tenantId: string | null): Promise<Buffer | null> {
+  const row = await db.one(
+    `SELECT content FROM file_contents WHERE file_id=$1 AND tenant_id IS NOT DISTINCT FROM $2`,
+    [fileId, tenantId]);
+  if (!row) return null;
+  // pg returns a Buffer for bytea; PGlite returns a plain Uint8Array.
+  const v = row.content;
+  if (Buffer.isBuffer(v)) return v;
+  if (v instanceof Uint8Array) return Buffer.from(v.buffer, v.byteOffset, v.byteLength);
+  return null;
+}
+export async function deleteFileContent(db: Db, fileId: string) {
+  await db.query(`DELETE FROM file_contents WHERE file_id=$1`, [fileId]);
+}
+/** Server-generated file (export, invoice): entity + bytes in one transaction,
+ *  so a ready file can never point at missing content. */
+export async function createStoredFile(db: Db, tenantId: string, data: any, content: Buffer) {
+  assertFileSize(content.length);
+  return db.tx(async (tx) => {
+    const row = await entCreate(tx, 'file', tenantId, { ...data, sizeBytes: content.length, state: 'ready' });
+    await putFileContent(tx, row.id, tenantId, content);
+    return row;
+  });
 }
 export const escapeHtml=(s:any)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] as string));
 export const view=(row:any,extra:any={})=>({id:row.id,...row.data,...extra,version:row.version,createdAt:row.created_at instanceof Date?row.created_at.toISOString():row.created_at});

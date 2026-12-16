@@ -1,6 +1,5 @@
-import fs from 'node:fs';
 import type { Ctx, Handler } from './store.js';
-import { entCreate, entGet, entList, entUpdate, audit, ensureCashAccount, cashEntry, cashBalance, uploadPathFor, escapeHtml } from './store.js';
+import { entCreate, entGet, entList, entUpdate, audit, ensureCashAccount, cashEntry, cashBalance, createStoredFile, escapeHtml } from './store.js';
 import { uuid, err, parseMoney, fmtMoney, parseQty, fmtQty, proportional, hmacSha, stable, nowIso, dateOnly, queryRange } from '../shared/core.js';
 import { productRow, applyMovement, lockBalance, createInvoice, addLine, canCost, canProfit } from './inventory.js';
 
@@ -478,10 +477,9 @@ async function confirmInvoice(ctx:Ctx,kind:string){
 async function pdfLink(ctx:Ctx,kind:string){
   const inv=await getInvoice(ctx.db,ctx,ctx.params.id,kind);
   const v=await invoiceView(ctx,inv);
-  const file=uploadPathFor(`invoice-${inv.id}.html`);
   const rows=v.lines.map((l:any)=>`<tr><td>${escapeHtml(l.name)}</td><td>${escapeHtml(l.quantity)} ${escapeHtml(l.unit)}</td><td>${escapeHtml(l.lineTotal)}</td></tr>`).join('');
-  fs.writeFileSync(file,`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${escapeHtml(inv.code)}</title><h1>فاتورة ${escapeHtml(inv.code)}</h1><table>${rows}</table><p>الإجمالي: ${v.header.total} جنيه</p></html>`);
-  const row=await entCreate(ctx.db,'file',ctx.tenantId!,{purpose:'invoice-pdf',invoiceKind:kind,fileName:`invoice-${inv.code}.html`,mime:'text/html',sizeBytes:fs.statSync(file).size,state:'ready',path:file});
+  const html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${escapeHtml(inv.code)}</title><h1>فاتورة ${escapeHtml(inv.code)}</h1><table>${rows}</table><p>الإجمالي: ${v.header.total} جنيه</p></html>`;
+  const row=await createStoredFile(ctx.db,ctx.tenantId!,{purpose:'invoice-pdf',invoiceKind:kind,fileName:`invoice-${inv.code}.html`,mime:'text/html'},Buffer.from(html,'utf8'));
   return {url:`/api/v1/files/${row.id}/download`,expiresAt:new Date(Date.now()+3600e3).toISOString()};
 }
 async function profitReport(ctx:Ctx){

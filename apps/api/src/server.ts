@@ -7,8 +7,9 @@ import { jwtSecret } from './shared/core.js';
 jwtSecret();
 const db = createDb();
 if (process.env.MIGRATE_ON_START !== 'false') {
-  // Convenient for a long-running server. On serverless/multiple instances
-  // set MIGRATE_ON_START=false and run `npm run db:migrate` once per deploy.
+  // Convenient for a long-running server. With multiple instances set
+  // MIGRATE_ON_START=false and run `npm run db:migrate` once per deploy;
+  // the Vercel entry (serverless.ts) does its own advisory-locked init.
   await db.migrate();
   await seedPlatform(db);
 }

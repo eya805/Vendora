@@ -1,5 +1,4 @@
 import express from 'express';
-import fs from 'node:fs';
 import crypto from 'node:crypto';
 import type { Db } from './db/client.js';
 import operations from './contracts/operations.json' with { type: 'json' };
@@ -10,7 +9,7 @@ import {
 } from './shared/core.js';
 import { TENANT_PERMISSIONS, OPERATOR_PERMISSIONS } from './shared/permissions.js';
 import type { Ctx, Handler } from './modules/store.js';
-import { entGet, entUpdate, safeStoredPath, uploadPathFor } from './modules/store.js';
+import { entGet, entUpdate, putFileContent, getFileContent, maxFileBytes, fileTooLargeMessage, onVercel } from './modules/store.js';
 import { identityHandlers, currentSubscription, issueSession, cookieConfig } from './modules/identity.js';
 import { inventoryHandlers } from './modules/inventory.js';
 import { commerceHandlers } from './modules/commerce.js';
@@ -165,8 +164,12 @@ export function createApp(db: Db) {
   const allowlist = corsOrigins();
   const app = express();
   app.disable('x-powered-by');
-  if (process.env.TRUST_PROXY === 'true') app.set('trust proxy', 1);
-  else if (/^\d+$/.test(process.env.TRUST_PROXY || '')) app.set('trust proxy', Number(process.env.TRUST_PROXY));
+  // On Vercel the function always sits behind Vercel's proxy, so trust it by
+  // default there or every client would share one rate-limit bucket.
+  // TRUST_PROXY=false still turns it off explicitly.
+  const trustProxy = process.env.TRUST_PROXY ?? (onVercel() ? 'true' : '');
+  if (trustProxy === 'true') app.set('trust proxy', 1);
+  else if (/^\d+$/.test(trustProxy)) app.set('trust proxy', Number(trustProxy));
 
   app.use((req: any, res, next) => {
     req.requestId = uuid();
@@ -204,30 +207,36 @@ export function createApp(db: Db) {
     catch { res.status(503).json({ error: { code: 'UNAVAILABLE', message: 'قاعدة البيانات غير متاحة.', requestId: req.requestId } }); }
   });
 
-  // Signed local file transfer (outside the contract operations). Tokens are
-  // random, hashed at rest, expiring and single-purpose; storage names are
-  // server-generated and confined to UPLOAD_DIR.
-  app.put('/api/v1/files/uploads/:id/content', express.raw({ type: '*/*', limit: '21mb' }), async (req: any, res) => {
+  // Signed file transfer (outside the contract operations). Tokens are
+  // random, hashed at rest, expiring and single-purpose; the bytes go to
+  // file_contents in the database, never to a local disk. The raw parser
+  // stops at the same limit the reservation enforced (4MiB on Vercel, under
+  // the platform's 4.5MB body cap; 20MiB elsewhere).
+  app.put('/api/v1/files/uploads/:id/content', express.raw({ type: '*/*', limit: maxFileBytes() }), async (req: any, res) => {
     const requestId = req.requestId;
     try {
       await rateLimit(db, res, `${req.ip}:file-upload`, 120);
       if (!UUID_RE.test(req.params.id)) throw err.notFound();
-      const row = await db.one(`SELECT * FROM entities WHERE kind='file' AND id=$1`, [req.params.id]);
-      if (!row) throw err.notFound();
-      const data = row.data;
-      const token = String(req.query.token || '');
-      if (!data.uploadTokenHash || !timingSafeStringEqual(data.uploadTokenHash, sha(token))) throw err.forbidden('رابط الرفع غير صالح.');
-      if (!data.uploadExpiresAt || new Date(data.uploadExpiresAt) < new Date()) throw err.forbidden('رابط الرفع منتهي.');
-      if (data.state !== 'pending') throw err.conflict('ALREADY_REVIEWED', 'الملف اترفع قبل كده.');
-      const contentType = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
-      if (contentType && contentType !== data.mime && contentType !== 'application/octet-stream')
-        throw err.validation('نوع المحتوى لا يطابق الملف المحجوز.');
       const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
-      if (body.length !== data.sizeBytes) throw err.validation('حجم الملف لا يطابق الحجم المحجوز.');
-      const filePath = uploadPathFor(`${row.id}.bin`);
-      fs.writeFileSync(filePath, body);
-      await entUpdate(db, row, { path: filePath, actualSize: body.length, state: 'scanning', uploadTokenHash: undefined, uploadExpiresAt: undefined });
-      res.json({ data: { id: row.id, state: 'scanning' }, meta: { requestId } });
+      // Row lock + one transaction: two concurrent PUTs with the same token
+      // cannot both pass the pending check, and bytes and state move together.
+      const id = await db.tx(async (tx) => {
+        const row = await tx.one(`SELECT * FROM entities WHERE kind='file' AND id=$1 FOR UPDATE`, [req.params.id]);
+        if (!row) throw err.notFound();
+        const data = row.data;
+        const token = String(req.query.token || '');
+        if (!data.uploadTokenHash || !timingSafeStringEqual(data.uploadTokenHash, sha(token))) throw err.forbidden('رابط الرفع غير صالح.');
+        if (!data.uploadExpiresAt || new Date(data.uploadExpiresAt) < new Date()) throw err.forbidden('رابط الرفع منتهي.');
+        if (data.state !== 'pending') throw err.conflict('ALREADY_REVIEWED', 'الملف اترفع قبل كده.');
+        const contentType = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+        if (contentType && contentType !== data.mime && contentType !== 'application/octet-stream')
+          throw err.validation('نوع المحتوى لا يطابق الملف المحجوز.');
+        if (body.length !== data.sizeBytes) throw err.validation('حجم الملف لا يطابق الحجم المحجوز.');
+        await putFileContent(tx, row.id, row.tenant_id, body);
+        await entUpdate(tx, row, { actualSize: body.length, state: 'scanning', uploadTokenHash: undefined, uploadExpiresAt: undefined });
+        return row.id;
+      });
+      res.json({ data: { id, state: 'scanning' }, meta: { requestId } });
     } catch (e: any) { sendError(res, e, requestId); }
   });
   app.get('/api/v1/files/:id/content', async (req: any, res) => {
@@ -243,15 +252,15 @@ export function createApp(db: Db) {
         || !data.downloadExpiresAt || new Date(data.downloadExpiresAt) < new Date())
         throw err.forbidden('رابط التنزيل منتهي.');
       if (data.state !== 'ready') throw err.conflict('FILE_NOT_READY', 'الملف مش جاهز.');
-      const stored = safeStoredPath(data.path);
-      if (!stored || !fs.existsSync(stored)) throw err.notFound('الملف غير موجود.');
+      const content = await getFileContent(db, row.id, row.tenant_id);
+      if (!content) throw err.notFound('الملف غير موجود.');
       const mimes = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'text/csv', 'text/plain', 'application/json', 'text/html'];
       res.setHeader('Content-Type', mimes.includes(data.mime) ? data.mime : 'application/octet-stream');
       res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
       const name = String(data.fileName || 'file').replace(/[\r\n"\\]/g, '').slice(0, 200) || 'file';
       res.setHeader('Content-Disposition', `attachment; filename="download"; filename*=UTF-8''${encodeURIComponent(name)}`);
-      res.setHeader('Content-Length', String(fs.statSync(stored).size));
-      fs.createReadStream(stored).pipe(res);
+      res.setHeader('Content-Length', String(content.length));
+      res.end(content);
     } catch (e: any) { sendError(res, e, requestId); }
   });
 
@@ -319,7 +328,11 @@ export function createApp(db: Db) {
   app.use((e: any, req: any, res: any, _next: any) => {
     const requestId = req?.requestId || uuid();
     if (e?.type === 'entity.parse.failed') return res.status(400).json({ error: { code: 'BAD_REQUEST', message: 'JSON غير صالح.', requestId } });
-    if (e?.type === 'entity.too.large') return res.status(413).json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'الطلب أكبر من المسموح.', requestId } });
+    if (e?.type === 'entity.too.large') {
+      // A file PUT gets the real file limit, in Arabic, not a bare 413.
+      const message = /^\/api\/v1\/files\/uploads\/[^/]+\/content$/.test(req?.path || '') ? fileTooLargeMessage() : 'الطلب أكبر من المسموح.';
+      return res.status(413).json({ error: { code: 'PAYLOAD_TOO_LARGE', message, requestId } });
+    }
     sendError(res, e, requestId);
   });
   return app;

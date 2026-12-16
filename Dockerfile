@@ -1,4 +1,5 @@
-# Vendora API — long-running Express server (not serverless).
+# Vendora API — long-running Express server (the alternative to Vercel;
+# the same-origin serverless entry is api/index.mjs + apps/api/src/serverless.ts).
 # Build from the repository root so the npm workspace lockfile is in context:
 #   docker build -t vendora-api .
 # Run with DATABASE_URL and JWT_SECRET supplied by the host's secret store.
@@ -16,8 +17,7 @@ RUN npm run build -w @supplier/api
 
 FROM node:24-alpine AS runtime
 ENV NODE_ENV=production \
-    PORT=3000 \
-    UPLOAD_DIR=/data/uploads
+    PORT=3000
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
@@ -26,9 +26,8 @@ COPY packages/contracts/package.json packages/contracts/
 # Production dependencies for the API workspace only (no tsx/vitest/Vite).
 RUN npm ci --omit=dev --workspace=@supplier/api && npm cache clean --force
 COPY --from=build /app/apps/api/dist apps/api/dist
-# Uploads live on a mounted volume, never inside the image layer.
-RUN mkdir -p /data/uploads && chown -R node:node /data
-VOLUME ["/data/uploads"]
+# No volume: file bytes live in Postgres (file_contents), so the container
+# is stateless and a redeploy loses no receipts.
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

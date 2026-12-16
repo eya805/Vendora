@@ -1,5 +1,7 @@
-import { pgTable, uuid, text, boolean, integer, bigint, jsonb, timestamp, date, uniqueIndex, index } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text, boolean, integer, bigint, jsonb, timestamp, date, uniqueIndex, index, customType } from 'drizzle-orm/pg-core';
 
+// drizzle-orm 0.36 has no bytea column yet.
+const bytea=customType<{data:Buffer;driverData:Buffer}>({dataType:()=>'bytea'});
 // Drizzle schema = source of truth for table shapes; migrations.ts carries
 // the equivalent SQL so a fresh Postgres/PGlite can bootstrap without drizzle-kit.
 export const users=pgTable('users',{id:uuid('id').primaryKey(),identifier:text('identifier').notNull().unique(),name:text('name').notNull(),passwordHash:text('password_hash').notNull(),active:boolean('active').notNull().default(true),mustChangePassword:boolean('must_change_password').notNull().default(false),lastLoginAt:timestamp('last_login_at',{withTimezone:true}),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()});
@@ -20,3 +22,5 @@ export const auditLog=pgTable('audit_log',{id:uuid('id').primaryKey(),tenantId:u
 export const operators=pgTable('operators',{id:uuid('id').primaryKey(),email:text('email').notNull().unique(),name:text('name').notNull(),passwordHash:text('password_hash').notNull(),role:text('role').notNull(),state:text('state').notNull().default('active'),version:integer('version').notNull().default(1),lastAccessAt:timestamp('last_access_at',{withTimezone:true}),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()});
 export const operatorSessions=pgTable('operator_sessions',{id:uuid('id').primaryKey(),operatorId:uuid('operator_id').notNull(),refreshHash:text('refresh_hash').notNull(),csrf:text('csrf').notNull(),expiresAt:timestamp('expires_at',{withTimezone:true}).notNull(),revokedAt:timestamp('revoked_at',{withTimezone:true}),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()});
 export const rateLimits=pgTable('rate_limits',{key:text('key').notNull(),windowMinute:bigint('window_minute',{mode:'bigint'}).notNull(),count:integer('count').notNull().default(0)},t=>[uniqueIndex('rate_limits_pk').on(t.key,t.windowMinute)]);
+// File bytes in the database (no local disk); the kind='file' entity holds metadata.
+export const fileContents=pgTable('file_contents',{fileId:uuid('file_id').primaryKey(),tenantId:uuid('tenant_id'),content:bytea('content').notNull(),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()});
