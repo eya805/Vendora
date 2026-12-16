@@ -1,0 +1,410 @@
+[
+  {
+    "label": "إضافة صنف",
+    "method": "POST",
+    "path": "/products",
+    "headers": {
+      "Authorization": "Bearer <accessToken>",
+      "Content-Type": "application/json",
+      "Idempotency-Key": "11000000-0000-4100-8100-000000000100"
+    },
+    "query": {},
+    "params": {},
+    "body": {
+      "name": "أكواب ورق ٨ أونصة",
+      "unit": "باكت"
+    },
+    "status": 200,
+    "response": {
+      "data": {
+        "name": "أكواب ورق ٨ أونصة",
+        "unit": "باكت",
+        "id": "11000000-0000-4100-8100-000000000001",
+        "available": "0",
+        "version": 1,
+        "archived": false
+      },
+      "meta": {
+        "requestId": "demo-1"
+      }
+    }
+  },
+  {
+    "label": "قائمة الأصناف",
+    "method": "GET",
+    "path": "/products",
+    "headers": {
+      "Authorization": "Bearer <accessToken>"
+    },
+    "query": {
+      "limit": 25
+    },
+    "params": {},
+    "body": null,
+    "status": 200,
+    "response": {
+      "data": [
+        {
+          "name": "أكواب ورق ٨ أونصة",
+          "unit": "باكت",
+          "id": "11000000-0000-4100-8100-000000000001",
+          "available": "0",
+          "version": 1,
+          "archived": false
+        }
+      ],
+      "meta": {
+        "requestId": "demo-2"
+      }
+    }
+  },
+  {
+    "label": "استلام نقدي",
+    "method": "POST",
+    "path": "/purchases",
+    "headers": {
+      "Authorization": "Bearer <accessToken>",
+      "Content-Type": "application/json",
+      "Idempotency-Key": "11000000-0000-4100-8100-000000000102"
+    },
+    "query": {},
+    "params": {},
+    "body": {
+      "productId": "11000000-0000-4100-8100-000000000001",
+      "quantity": 200,
+      "goodsTotal": "4800.00",
+      "inboundFreight": "200.00"
+    },
+    "status": 200,
+    "response": {
+      "data": {
+        "invoiceId": "11000000-0000-4100-8100-000000000002",
+        "movementId": "11000000-0000-4100-8100-000000000003",
+        "available": "200",
+        "stockValue": "5000.00",
+        "averageCost": "25.000000"
+      },
+      "meta": {
+        "requestId": "demo-3"
+      }
+    }
+  },
+  {
+    "label": "بيع مع صلاحية الربح",
+    "method": "POST",
+    "path": "/sales",
+    "headers": {
+      "Authorization": "Bearer <accessToken>",
+      "Content-Type": "application/json",
+      "Idempotency-Key": "11000000-0000-4100-8100-000000000103"
+    },
+    "query": {},
+    "params": {},
+    "body": {
+      "productId": "11000000-0000-4100-8100-000000000001",
+      "quantity": 30,
+      "unitPrice": "29.00",
+      "deliveryCost": "90.00"
+    },
+    "status": 200,
+    "response": {
+      "data": {
+        "invoiceId": "11000000-0000-4100-8100-000000000004",
+        "movementId": "11000000-0000-4100-8100-000000000005",
+        "available": "170",
+        "salesTotal": "870.00",
+        "costOfGoods": "750.00",
+        "grossProfit": "120.00",
+        "afterDelivery": "30.00"
+      },
+      "meta": {
+        "requestId": "demo-4"
+      }
+    }
+  },
+  {
+    "label": "رفض تجاوز الرصيد",
+    "method": "POST",
+    "path": "/sales",
+    "headers": {
+      "Authorization": "Bearer <accessToken>",
+      "Content-Type": "application/json",
+      "Idempotency-Key": "11000000-0000-4100-8100-000000000104"
+    },
+    "query": {},
+    "params": {},
+    "body": {
+      "productId": "11000000-0000-4100-8100-000000000001",
+      "quantity": 171,
+      "unitPrice": "29.00",
+      "deliveryCost": "90.00"
+    },
+    "status": 409,
+    "response": {
+      "error": {
+        "code": "INSUFFICIENT_STOCK",
+        "message": "المتاح ١٧٠ باكت فقط.",
+        "requestId": "demo-error"
+      }
+    }
+  },
+  {
+    "label": "نفس النتيجة في اختبار مستقل بدور بائع بلا تكلفة أو ربح",
+    "method": "POST",
+    "path": "/sales",
+    "headers": {
+      "Authorization": "Bearer <accessToken>",
+      "Content-Type": "application/json",
+      "Idempotency-Key": "11000000-0000-4100-8100-000000000105"
+    },
+    "query": {},
+    "params": {},
+    "body": {
+      "productId": "11000000-0000-4100-8100-000000000001",
+      "quantity": 30,
+      "unitPrice": "29.00",
+      "deliveryCost": "90.00"
+    },
+    "status": 200,
+    "response": {
+      "data": {
+        "invoiceId": "11000000-0000-4100-8100-000000000004",
+        "movementId": "11000000-0000-4100-8100-000000000005",
+        "available": "170",
+        "salesTotal": "870.00"
+      },
+      "meta": {
+        "requestId": "demo-6"
+      }
+    }
+  },
+  {
+    "label": "مالك النشاط يقدّم إيصالًا",
+    "method": "POST",
+    "path": "/billing/requests",
+    "headers": {
+      "Authorization": "Bearer <accessToken>",
+      "Content-Type": "application/json",
+      "Idempotency-Key": "11000000-0000-4100-8100-000000000106"
+    },
+    "query": {},
+    "params": {},
+    "body": {
+      "planId": "11000000-0000-4100-8100-000000000006",
+      "planVersion": 2,
+      "channel": "instapay",
+      "reference": "TR-1042",
+      "amount": "249.00",
+      "paidAt": "2026-12-16T12:00:00Z",
+      "fileId": "11000000-0000-4100-8100-000000000007"
+    },
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "11000000-0000-4100-8100-000000000008",
+        "code": "TR-1042",
+        "planName": "أساسي",
+        "amount": "249.00",
+        "status": "pending",
+        "submittedAt": "2026-12-16T12:04:00Z",
+        "version": 1
+      },
+      "meta": {
+        "requestId": "demo-7"
+      }
+    }
+  },
+  {
+    "label": "مشغّل يطابق التحويل",
+    "method": "POST",
+    "path": "/admin/payments/{id}/match",
+    "headers": {
+      "Authorization": "Bearer <accessToken>",
+      "Content-Type": "application/json",
+      "Idempotency-Key": "11000000-0000-4100-8100-000000000107"
+    },
+    "query": {},
+    "params": {
+      "id": "11000000-0000-4100-8100-000000000008"
+    },
+    "body": {
+      "version": 1,
+      "receivingEntryRef": "SETTLEMENT-28",
+      "amount": "249.00",
+      "receivedAt": "2026-12-16T12:00:00Z"
+    },
+    "status": 200,
+    "response": {
+      "data": {
+        "row": {
+          "request": {
+            "id": "11000000-0000-4100-8100-000000000008",
+            "code": "TR-1042",
+            "planName": "أساسي",
+            "amount": "249.00",
+            "status": "pending",
+            "submittedAt": "2026-12-16T12:04:00Z",
+            "version": 2
+          },
+          "tenantId": "11000000-0000-4100-8100-000000000009",
+          "businessName": "النور للتوريدات",
+          "channel": "instapay",
+          "duplicate": false,
+          "reviewerId": "11000000-0000-4100-8100-000000000010"
+        },
+        "maskedReference": "••1042",
+        "paidAt": "2026-12-16T12:00:00Z",
+        "expected": "249.00",
+        "matched": true,
+        "start": "2027-01-01T00:00:00+02:00",
+        "end": "2027-02-01T00:00:00+02:00",
+        "internalNotes": []
+      },
+      "meta": {
+        "requestId": "demo-8"
+      }
+    }
+  },
+  {
+    "label": "المراجع يعتمد الفترة بعد المطابقة",
+    "method": "POST",
+    "path": "/admin/payments/{id}/approve",
+    "headers": {
+      "Authorization": "Bearer <accessToken>",
+      "Content-Type": "application/json",
+      "Idempotency-Key": "11000000-0000-4100-8100-000000000108"
+    },
+    "query": {},
+    "params": {
+      "id": "11000000-0000-4100-8100-000000000008"
+    },
+    "body": {
+      "version": 2,
+      "expectedStart": "2027-01-01T00:00:00+02:00",
+      "expectedEnd": "2027-02-01T00:00:00+02:00"
+    },
+    "status": 200,
+    "response": {
+      "data": {
+        "request": {
+          "id": "11000000-0000-4100-8100-000000000008",
+          "code": "TR-1042",
+          "planName": "أساسي",
+          "amount": "249.00",
+          "status": "approved",
+          "submittedAt": "2026-12-16T12:04:00Z",
+          "version": 3
+        },
+        "subscription": {
+          "id": "11000000-0000-4100-8100-000000000011",
+          "tenantId": "11000000-0000-4100-8100-000000000009",
+          "planId": "11000000-0000-4100-8100-000000000006",
+          "planVersion": 2,
+          "state": "active",
+          "start": "2026-12-01T00:00:00+02:00",
+          "end": "2027-02-01T00:00:00+02:00",
+          "version": 4
+        },
+        "auditId": "11000000-0000-4100-8100-000000000012"
+      },
+      "meta": {
+        "requestId": "demo-9"
+      }
+    }
+  },
+  {
+    "label": "رفض مراجعة جديدة بمفتاح آخر",
+    "method": "POST",
+    "path": "/admin/payments/{id}/approve",
+    "headers": {
+      "Authorization": "Bearer <accessToken>",
+      "Content-Type": "application/json",
+      "Idempotency-Key": "11000000-0000-4100-8100-000000000109"
+    },
+    "query": {},
+    "params": {
+      "id": "11000000-0000-4100-8100-000000000008"
+    },
+    "body": {
+      "version": 2,
+      "expectedStart": "2027-01-01T00:00:00+02:00",
+      "expectedEnd": "2027-02-01T00:00:00+02:00"
+    },
+    "status": 409,
+    "response": {
+      "error": {
+        "code": "ALREADY_REVIEWED",
+        "message": "اتراجع الطلب بالفعل. حدّث القائمة.",
+        "requestId": "demo-error"
+      }
+    }
+  },
+  {
+    "label": "موظف دعم بلا صلاحية اعتماد",
+    "method": "POST",
+    "path": "/admin/payments/{id}/approve",
+    "headers": {
+      "Authorization": "Bearer <accessToken>",
+      "Content-Type": "application/json",
+      "Idempotency-Key": "11000000-0000-4100-8100-000000000110"
+    },
+    "query": {},
+    "params": {
+      "id": "11000000-0000-4100-8100-000000000008"
+    },
+    "body": {
+      "version": 2,
+      "expectedStart": "2027-01-01T00:00:00+02:00",
+      "expectedEnd": "2027-02-01T00:00:00+02:00"
+    },
+    "status": 403,
+    "response": {
+      "error": {
+        "code": "FORBIDDEN",
+        "message": "الصلاحية دي غير متاحة لحسابك.",
+        "requestId": "demo-error"
+      }
+    }
+  },
+  {
+    "label": "معاينة مستقلة مع سعر إحلال ٢٧ جنيهًا للباكت",
+    "method": "POST",
+    "path": "/sales-invoices/preview",
+    "headers": {
+      "Authorization": "Bearer <accessToken>",
+      "Content-Type": "application/json"
+    },
+    "query": {},
+    "params": {},
+    "body": {
+      "customerId": "11000000-0000-4100-8100-000000000013",
+      "lines": [
+        {
+          "productId": "11000000-0000-4100-8100-000000000001",
+          "quantity": "30",
+          "unitPrice": "29.00",
+          "discount": "0.00"
+        }
+      ],
+      "deliveryCharge": "0.00",
+      "deliveryCost": "90.00",
+      "dueDate": "2027-01-31"
+    },
+    "status": 200,
+    "response": {
+      "data": {
+        "total": "870.00",
+        "costOfGoods": "750.00",
+        "afterDelivery": "30.00",
+        "replacementGap": "-30.00",
+        "alerts": [
+          "BELOW_REPLACEMENT_COST"
+        ],
+        "previewToken": "preview-example-001"
+      },
+      "meta": {
+        "requestId": "demo-12"
+      }
+    }
+  }
+]

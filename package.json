@@ -1,0 +1,17 @@
+{
+  "name": "supplier-saas", "private": true, "version": "0.1.0",
+  "engines": { "node": ">=24 <25" },
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev -w @supplier/api\" \"npm run dev -w @supplier/web\"",
+    "contracts": "openapi-typescript packages/contracts/openapi.yaml -o packages/contracts/api.d.ts",
+    "check": "tsc --noEmit -p packages/contracts && npm run check --workspaces --if-present",
+    "test": "npm run test -w @supplier/api",
+    "build": "npm run build --workspaces --if-present",
+    "verify": "npm run contracts && npm run check && npm test && npm run build",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "db:check": "npm run db:check -w @supplier/api"
+  },
+  "devDependencies": { "concurrently": "^9.2.1", "openapi-typescript": "7.13.0", "typescript": "5.9.3", "@types/node": "^24.0.0" }
+}
