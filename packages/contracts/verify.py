@@ -12,8 +12,8 @@ arch = (base / 'ARCHITECTURE.md').read_text(encoding='utf-8')
 catalog = (base / 'ENDPOINTS.md').read_text(encoding='utf-8')
 ops = {(verb.upper(), url): op for url, methods in api['paths'].items()
        for verb, op in methods.items()}
-assert len(ops) == len(set(o['operationId'] for o in ops.values())) == 180
-assert Counter(o['x-phase'] for o in ops.values()) == {'P0': 4, 'P1': 126, 'P2': 50}
+assert len(ops) == len(set(o['operationId'] for o in ops.values())) == 182
+assert Counter(o['x-phase'] for o in ops.values()) == {'P0': 4, 'P1': 128, 'P2': 50}
 assert {k for k, o in ops.items() if o['x-phase'] == 'P0'} == {
     ('GET', '/products'), ('POST', '/products'), ('POST', '/sales'), ('POST', '/purchases')}
 assert {f'A{i:02}' for i in range(1,20)} <= {o['tags'][0] for o in ops.values()}
@@ -27,7 +27,8 @@ for (method, url), op in ops.items():
     if op['x-scope'] == 'operator':
         assert next(iter(op['security'][0])) in {'Operator', 'AdminRefresh'}
     if op['x-permission'] == 'refresh':
-        assert any(p['name']=='X-CSRF-Token' and p['required'] for p in op['parameters'])
+        assert any(p['name']=='X-Vendora-Client' and p['required'] for p in op['parameters'])
+        assert any(p['name']=='X-CSRF-Token' and not p['required'] for p in op['parameters'])
 
 def check(schema, value, *, invalid=False):
     v = Draft202012Validator({'components':api['components'], **schema},

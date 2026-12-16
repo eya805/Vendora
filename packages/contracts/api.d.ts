@@ -222,7 +222,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** تعديل الاسم في الملف الشخصي */
+        patch: operations["patchMe"];
         trace?: never;
     };
     "/businesses": {
@@ -1546,25 +1547,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** دخول المشغّل */
+        /** دخول المشغّل بكلمة السر مباشرة */
         post: operations["postAdminAuthLogin"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/auth/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** التحقق الثاني */
-        post: operations["postAdminAuthVerify"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1597,7 +1581,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** إعادة تعيين مع بقاء التحقق الثاني */
+        /** إعادة تعيين كلمة سر المشغّل */
         post: operations["postAdminAuthReset"];
         delete?: never;
         options?: never;
@@ -1665,25 +1649,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** بدء إعادة تحقق */
+        /** إعادة إدخال كلمة السر لإثبات حديث */
         post: operations["postAdminAuthStepUp"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/auth/step-up/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** إثبات حديث لنشر الإعدادات */
-        post: operations["postAdminAuthStepUpVerify"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1792,6 +1759,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** إنشاء حساب مورّد ونشاطه وتجربته */
+        post: operations["postAdminAccounts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users/{id}": {
         parameters: {
             query?: never;
@@ -1803,6 +1787,23 @@ export interface paths {
         get: operations["getAdminUsersId"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** إيقاف أو تفعيل مستخدم مع إبطال جلساته */
+        post: operations["postAdminUsersIdStatus"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1871,6 +1872,23 @@ export interface paths {
         put?: never;
         /** تمديد التجربة بسبب وتاريخ */
         post: operations["postAdminSubscriptionsIdExtendTrial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/subscriptions/{id}/adjust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** تعديل حالة الاشتراك ونهايته بسبب */
+        post: operations["postAdminSubscriptionsIdAdjust"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2822,6 +2840,8 @@ export interface components {
             id: string;
             name: string;
             memberships: components["schemas"]["Access"][];
+            identifier: string;
+            mustChangePassword: boolean;
         };
         CreateBusiness: {
             name: string;
@@ -3398,9 +3418,9 @@ export interface components {
             planVersion: number;
             /** @enum {string} */
             state: "trial" | "active" | "expired" | "cancelled";
-            /** Format: date-time */
+            /** Format: date */
             start: string;
-            /** Format: date-time */
+            /** Format: date */
             end: string;
             version: number;
         };
@@ -3482,18 +3502,6 @@ export interface components {
             email: string;
             password: string;
         };
-        Challenge: {
-            /** Format: uuid */
-            challengeId: string;
-            /** Format: date-time */
-            expiresAt: string;
-            maskedDestination: string;
-        };
-        Verify: {
-            /** Format: uuid */
-            challengeId: string;
-            code: string;
-        };
         OperatorSession: {
             accessToken: string;
             /** Format: date-time */
@@ -3543,10 +3551,12 @@ export interface components {
             lastLogin?: string;
             active: boolean;
             memberships: components["schemas"]["MembershipInfo"][];
+            name: string;
+            mustChangePassword: boolean;
         };
         Extend: {
             version: number;
-            /** Format: date-time */
+            /** Format: date */
             end: string;
             reason: string;
         };
@@ -3569,9 +3579,9 @@ export interface components {
             /** @description EGP, nonnegative, exactly two decimal digits */
             expected: string;
             matched: boolean;
-            /** Format: date-time */
+            /** Format: date */
             start?: string;
-            /** Format: date-time */
+            /** Format: date */
             end?: string;
             /** @description Platform reviewers only */
             internalNotes: string[];
@@ -3592,9 +3602,9 @@ export interface components {
         };
         Approve: {
             version: number;
-            /** Format: date-time */
+            /** Format: date */
             expectedStart: string;
-            /** Format: date-time */
+            /** Format: date */
             expectedEnd: string;
         };
         Approved: {
@@ -3949,6 +3959,45 @@ export interface components {
         Contact: {
             contact: string;
             consent: boolean;
+        };
+        OperatorReset: {
+            token: string;
+            password: string;
+        };
+        StepUpInput: {
+            password: string;
+        };
+        ProfileUpdate: {
+            name: string;
+        };
+        AdminAccountInput: {
+            name: string;
+            identifier: string;
+            temporaryPassword: string;
+            businessName: string;
+            industrySlug: string;
+        };
+        AdminAccount: {
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            identifier: string;
+            active: boolean;
+            mustChangePassword: boolean;
+            business: components["schemas"]["Business"];
+            subscription: components["schemas"]["Subscription"];
+        };
+        UserStatusInput: {
+            active: boolean;
+            reason: string;
+        };
+        SubscriptionAdjust: {
+            version: number;
+            /** @enum {string} */
+            state: "trial" | "active" | "expired" | "cancelled";
+            /** Format: date */
+            end: string;
+            reason: string;
         };
     };
     responses: {
@@ -4399,7 +4448,10 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                "X-CSRF-Token": string;
+                /** @description Required custom client header; a cross-site form cannot set it. */
+                "X-Vendora-Client": "web";
+                /** @description When sent it must match the session CSRF value. */
+                "X-CSRF-Token"?: string;
             };
             path?: never;
             cookie?: never;
@@ -4433,7 +4485,10 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                "X-CSRF-Token": string;
+                /** @description Required custom client header; a cross-site form cannot set it. */
+                "X-Vendora-Client": "web";
+                /** @description When sent it must match the session CSRF value. */
+                "X-CSRF-Token"?: string;
             };
             path?: never;
             cookie?: never;
@@ -4473,6 +4528,42 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description المستخدم وعضوياته */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Identity"];
+                        meta: components["schemas"]["Meta"];
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+            404: components["responses"]["E404"];
+            409: components["responses"]["E409"];
+            422: components["responses"]["E422"];
+            429: components["responses"]["E429"];
+            500: components["responses"]["E500"];
+            503: components["responses"]["E503"];
+        };
+    };
+    patchMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileUpdate"];
+            };
+        };
+        responses: {
+            /** @description تعديل الاسم في الملف الشخصي */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8255,42 +8346,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["Challenge"];
-                        meta: components["schemas"]["Meta"];
-                    };
-                };
-            };
-            400: components["responses"]["E400"];
-            401: components["responses"]["E401"];
-            403: components["responses"]["E403"];
-            404: components["responses"]["E404"];
-            409: components["responses"]["E409"];
-            422: components["responses"]["E422"];
-            429: components["responses"]["E429"];
-            500: components["responses"]["E500"];
-            503: components["responses"]["E503"];
-        };
-    };
-    postAdminAuthVerify: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Verify"];
-            };
-        };
-        responses: {
-            /** @description التحقق الثاني */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
                         data: components["schemas"]["OperatorSession"];
                         meta: components["schemas"]["Meta"];
                     };
@@ -8352,7 +8407,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Reset"];
+                "application/json": components["schemas"]["OperatorReset"];
             };
         };
         responses: {
@@ -8399,7 +8454,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["Challenge"];
+                        data: components["schemas"]["OperatorSession"];
                         meta: components["schemas"]["Meta"];
                     };
                 };
@@ -8419,7 +8474,10 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                "X-CSRF-Token": string;
+                /** @description Required custom client header; a cross-site form cannot set it. */
+                "X-Vendora-Client": "web";
+                /** @description When sent it must match the session CSRF value. */
+                "X-CSRF-Token"?: string;
             };
             path?: never;
             cookie?: never;
@@ -8453,7 +8511,10 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                "X-CSRF-Token": string;
+                /** @description Required custom client header; a cross-site form cannot set it. */
+                "X-Vendora-Client": "web";
+                /** @description When sent it must match the session CSRF value. */
+                "X-CSRF-Token"?: string;
             };
             path?: never;
             cookie?: never;
@@ -8490,45 +8551,13 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
-        responses: {
-            /** @description بدء إعادة تحقق */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Challenge"];
-                        meta: components["schemas"]["Meta"];
-                    };
-                };
-            };
-            400: components["responses"]["E400"];
-            401: components["responses"]["E401"];
-            403: components["responses"]["E403"];
-            404: components["responses"]["E404"];
-            409: components["responses"]["E409"];
-            422: components["responses"]["E422"];
-            429: components["responses"]["E429"];
-            500: components["responses"]["E500"];
-            503: components["responses"]["E503"];
-        };
-    };
-    postAdminAuthStepUpVerify: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Verify"];
+                "application/json": components["schemas"]["StepUpInput"];
             };
         };
         responses: {
-            /** @description إثبات حديث لنشر الإعدادات */
+            /** @description إعادة إدخال كلمة السر لإثبات حديث */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8781,6 +8810,45 @@ export interface operations {
             503: components["responses"]["E503"];
         };
     };
+    postAdminAccounts: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Reuse the same UUID for the same intent on retries. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminAccountInput"];
+            };
+        };
+        responses: {
+            /** @description إنشاء حساب مورّد ونشاطه وتجربته */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminAccount"];
+                        meta: components["schemas"]["Meta"];
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+            404: components["responses"]["E404"];
+            409: components["responses"]["E409"];
+            422: components["responses"]["E422"];
+            429: components["responses"]["E429"];
+            500: components["responses"]["E500"];
+            503: components["responses"]["E503"];
+        };
+    };
     getAdminUsersId: {
         parameters: {
             query?: never;
@@ -8793,6 +8861,47 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description العضويات حسب النشاط */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserSummary"];
+                        meta: components["schemas"]["Meta"];
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+            404: components["responses"]["E404"];
+            409: components["responses"]["E409"];
+            422: components["responses"]["E422"];
+            429: components["responses"]["E429"];
+            500: components["responses"]["E500"];
+            503: components["responses"]["E503"];
+        };
+    };
+    postAdminUsersIdStatus: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Reuse the same UUID for the same intent on retries. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserStatusInput"];
+            };
+        };
+        responses: {
+            /** @description إيقاف أو تفعيل مستخدم مع إبطال جلساته */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8954,6 +9063,47 @@ export interface operations {
         };
         responses: {
             /** @description تمديد التجربة بسبب وتاريخ */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Subscription"];
+                        meta: components["schemas"]["Meta"];
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+            404: components["responses"]["E404"];
+            409: components["responses"]["E409"];
+            422: components["responses"]["E422"];
+            429: components["responses"]["E429"];
+            500: components["responses"]["E500"];
+            503: components["responses"]["E503"];
+        };
+    };
+    postAdminSubscriptionsIdAdjust: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Reuse the same UUID for the same intent on retries. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubscriptionAdjust"];
+            };
+        };
+        responses: {
+            /** @description تعديل حالة الاشتراك ونهايته بسبب */
             200: {
                 headers: {
                     [name: string]: unknown;

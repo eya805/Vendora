@@ -7,7 +7,7 @@
 |---|---|
 | العقد المختصر لأول 4 عمليات | [openapi-p0.yaml](openapi-p0.yaml) |
 | حدود النسخة وخريطة الشاشات وقواعد العمل | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| دليل 180 عملية، صلاحياتها ومدخلاتها | [ENDPOINTS.md](ENDPOINTS.md) |
+| دليل 182 عملية، صلاحياتها ومدخلاتها | [ENDPOINTS.md](ENDPOINTS.md) |
 | الاتفاق بين React وExpress وأكواد الأخطاء | [CONTRACT.md](CONTRACT.md) |
 | تعريفات الطلبات والردود القابلة للاستيراد | [openapi.yaml](openapi.yaml) |
 | أنواع TypeScript المولّدة وأمثلة الطلبات | [api.d.ts](api.d.ts) و[examples.json](examples.json) |
@@ -103,11 +103,11 @@ flowchart TD
 | كود | الشاشة | مسار الواجهة | العمليات |
 |---|---|---|---|
 | A01 | نظرة عامة | `/admin` | `getAdminOverview` |
-| A02 | دخول فريق المنصة | `/admin/login` | `postAdminAuthLogin`، `postAdminAuthVerify`، `postAdminAuthRecovery`، `postAdminAuthReset`، `postAdminAuthAccept`، `postAdminAuthRefresh`، `postAdminAuthLogout`، `postAdminAuthStepUp`، `postAdminAuthStepUpVerify` |
+| A02 | دخول فريق المنصة | `/admin/login` | `postAdminAuthLogin`، `postAdminAuthRecovery`، `postAdminAuthReset`، `postAdminAuthAccept`، `postAdminAuthRefresh`، `postAdminAuthLogout`، `postAdminAuthStepUp` |
 | A03 | إدارة الأنشطة | `/admin/businesses` | `getAdminBusinesses` |
 | A04 | ملف النشاط | `/admin/businesses/:id` | `getAdminBusinessesId`، `getAdminBusinessesIdMembers`، `postAdminBusinessesIdSuspend`، `postAdminBusinessesIdRestore` |
-| A05 | إدارة المستخدمين | `/admin/users` | `getAdminUsers`، `getAdminUsersId`، `postAdminUsersIdRevokeSessions`، `postAdminMembershipsIdRevoke` |
-| A06 | الاشتراكات | `/admin/subscriptions` | `getAdminSubscriptions`، `postAdminSubscriptionsIdExtendTrial` |
+| A05 | إدارة المستخدمين | `/admin/users` | `getAdminUsers`، `getAdminUsersId`، `postAdminAccounts`، `postAdminUsersIdStatus`، `postAdminUsersIdRevokeSessions`، `postAdminMembershipsIdRevoke` |
+| A06 | الاشتراكات | `/admin/subscriptions` | `getAdminSubscriptions`، `postAdminSubscriptionsIdExtendTrial`، `postAdminSubscriptionsIdAdjust` |
 | A07 | طلبات الدفع | `/admin/payments` | `getAdminPayments` |
 | A08 | مراجعة التحويل | `/admin/payments/:id` | `getAdminPaymentsId`، `getAdminPaymentsIdProof`، `postAdminPaymentsIdAssign`، `postAdminPaymentsIdMatch`، `postAdminPaymentsIdApprove`، `postAdminPaymentsIdRequestCorrection`، `postAdminPaymentsIdReject` |
 | A09 | الباقات والأسعار | `/admin/plans` | `getAdminPlans`، `postAdminPlans`، `putAdminPlansId`، `postAdminPlansIdNewVersion`، `postAdminPlansIdPublish`، `postAdminPlansIdArchive` |

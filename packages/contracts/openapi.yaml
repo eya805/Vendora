@@ -2,8 +2,7 @@ openapi: 3.1.0
 info:
   title: Supplier SaaS • Egypt
   version: 1.0.0
-  description: Design contract. Filter operations by x-phase. Pricing and fixture data are illustrative. No server is
-    deployed.
+  description: 'Vendora API contract. Filter operations by x-phase. Pricing and fixture data are illustrative. Operator login is password-only: no OTP/MFA delivery channel is wired yet.'
 servers:
 - url: /api/v1
 paths:
@@ -549,13 +548,22 @@ paths:
       summary: تجديد وتدوير الجلسة
       operationId: postAuthRefresh
       parameters:
-      - name: X-CSRF-Token
+      - name: X-Vendora-Client
         in: header
         required: true
         schema:
           type: string
+          enum:
+          - web
+        description: Required custom client header; a cross-site form cannot set it.
+      - name: X-CSRF-Token
+        in: header
+        required: false
+        schema:
+          type: string
           minLength: 1
           maxLength: 4096
+        description: When sent it must match the session CSRF value.
       security:
       - Refresh: []
       responses:
@@ -602,13 +610,22 @@ paths:
       summary: إنهاء الجلسة
       operationId: postAuthLogout
       parameters:
-      - name: X-CSRF-Token
+      - name: X-Vendora-Client
         in: header
         required: true
         schema:
           type: string
+          enum:
+          - web
+        description: Required custom client header; a cross-site form cannot set it.
+      - name: X-CSRF-Token
+        in: header
+        required: false
+        schema:
+          type: string
           minLength: 1
           maxLength: 4096
+        description: When sent it must match the session CSRF value.
       security:
       - Refresh: []
       responses:
@@ -694,6 +711,57 @@ paths:
       x-phase: P1
       x-scope: user
       x-permission: session
+    patch:
+      tags:
+      - Identity
+      summary: تعديل الاسم في الملف الشخصي
+      operationId: patchMe
+      parameters: []
+      security:
+      - User: []
+      responses:
+        '200':
+          description: تعديل الاسم في الملف الشخصي
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Identity'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+      x-phase: P1
+      x-scope: user
+      x-permission: session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdate'
   /businesses:
     post:
       tags:
@@ -6718,64 +6786,13 @@ paths:
     post:
       tags:
       - A02
-      summary: دخول المشغّل
+      summary: دخول المشغّل بكلمة السر مباشرة
       operationId: postAdminAuthLogin
       parameters: []
       security: []
       responses:
         '200':
           description: دخول المشغّل
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: false
-                required:
-                - data
-                - meta
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Challenge'
-                  meta:
-                    $ref: '#/components/schemas/Meta'
-        '400':
-          $ref: '#/components/responses/E400'
-        '401':
-          $ref: '#/components/responses/E401'
-        '403':
-          $ref: '#/components/responses/E403'
-        '404':
-          $ref: '#/components/responses/E404'
-        '409':
-          $ref: '#/components/responses/E409'
-        '422':
-          $ref: '#/components/responses/E422'
-        '429':
-          $ref: '#/components/responses/E429'
-        '500':
-          $ref: '#/components/responses/E500'
-        '503':
-          $ref: '#/components/responses/E503'
-      x-phase: P1
-      x-scope: public
-      x-permission: public
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AdminLogin'
-  /admin/auth/verify:
-    post:
-      tags:
-      - A02
-      summary: التحقق الثاني
-      operationId: postAdminAuthVerify
-      parameters: []
-      security: []
-      responses:
-        '200':
-          description: التحقق الثاني
           content:
             application/json:
               schema:
@@ -6815,7 +6832,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Verify'
+              $ref: '#/components/schemas/AdminLogin'
   /admin/auth/recovery:
     post:
       tags:
@@ -6871,7 +6888,7 @@ paths:
     post:
       tags:
       - A02
-      summary: إعادة تعيين مع بقاء التحقق الثاني
+      summary: إعادة تعيين كلمة سر المشغّل
       operationId: postAdminAuthReset
       parameters: []
       security: []
@@ -6917,7 +6934,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Reset'
+              $ref: '#/components/schemas/OperatorReset'
   /admin/auth/accept:
     post:
       tags:
@@ -6939,7 +6956,7 @@ paths:
                 - meta
                 properties:
                   data:
-                    $ref: '#/components/schemas/Challenge'
+                    $ref: '#/components/schemas/OperatorSession'
                   meta:
                     $ref: '#/components/schemas/Meta'
         '400':
@@ -6976,13 +6993,22 @@ paths:
       summary: تجديد جلسة مشغّل
       operationId: postAdminAuthRefresh
       parameters:
-      - name: X-CSRF-Token
+      - name: X-Vendora-Client
         in: header
         required: true
         schema:
           type: string
+          enum:
+          - web
+        description: Required custom client header; a cross-site form cannot set it.
+      - name: X-CSRF-Token
+        in: header
+        required: false
+        schema:
+          type: string
           minLength: 1
           maxLength: 4096
+        description: When sent it must match the session CSRF value.
       security:
       - AdminRefresh: []
       responses:
@@ -7029,13 +7055,22 @@ paths:
       summary: إنهاء جلسة مشغّل
       operationId: postAdminAuthLogout
       parameters:
-      - name: X-CSRF-Token
+      - name: X-Vendora-Client
         in: header
         required: true
         schema:
           type: string
+          enum:
+          - web
+        description: Required custom client header; a cross-site form cannot set it.
+      - name: X-CSRF-Token
+        in: header
+        required: false
+        schema:
+          type: string
           minLength: 1
           maxLength: 4096
+        description: When sent it must match the session CSRF value.
       security:
       - AdminRefresh: []
       responses:
@@ -7079,60 +7114,14 @@ paths:
     post:
       tags:
       - A02
-      summary: بدء إعادة تحقق
+      summary: إعادة إدخال كلمة السر لإثبات حديث
       operationId: postAdminAuthStepUp
       parameters: []
       security:
       - Operator: []
       responses:
         '200':
-          description: بدء إعادة تحقق
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: false
-                required:
-                - data
-                - meta
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Challenge'
-                  meta:
-                    $ref: '#/components/schemas/Meta'
-        '400':
-          $ref: '#/components/responses/E400'
-        '401':
-          $ref: '#/components/responses/E401'
-        '403':
-          $ref: '#/components/responses/E403'
-        '404':
-          $ref: '#/components/responses/E404'
-        '409':
-          $ref: '#/components/responses/E409'
-        '422':
-          $ref: '#/components/responses/E422'
-        '429':
-          $ref: '#/components/responses/E429'
-        '500':
-          $ref: '#/components/responses/E500'
-        '503':
-          $ref: '#/components/responses/E503'
-      x-phase: P1
-      x-scope: operator
-      x-permission: operator.self
-  /admin/auth/step-up/verify:
-    post:
-      tags:
-      - A02
-      summary: إثبات حديث لنشر الإعدادات
-      operationId: postAdminAuthStepUpVerify
-      parameters: []
-      security:
-      - Operator: []
-      responses:
-        '200':
-          description: إثبات حديث لنشر الإعدادات
+          description: إعادة إدخال كلمة السر لإثبات حديث
           content:
             application/json:
               schema:
@@ -7172,7 +7161,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Verify'
+              $ref: '#/components/schemas/StepUpInput'
   /admin/businesses:
     get:
       tags:
@@ -7596,6 +7585,65 @@ paths:
       x-phase: P1
       x-scope: operator
       x-permission: user.read
+  /admin/accounts:
+    post:
+      tags:
+      - A05
+      summary: إنشاء حساب مورّد ونشاطه وتجربته
+      operationId: postAdminAccounts
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Reuse the same UUID for the same intent on retries.
+      security:
+      - Operator: []
+      responses:
+        '200':
+          description: إنشاء حساب مورّد ونشاطه وتجربته
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AdminAccount'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+      x-phase: P1
+      x-scope: operator
+      x-permission: user.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminAccountInput'
   /admin/users/{id}:
     get:
       tags:
@@ -7648,6 +7696,71 @@ paths:
       x-phase: P1
       x-scope: operator
       x-permission: user.read
+  /admin/users/{id}/status:
+    post:
+      tags:
+      - A05
+      summary: إيقاف أو تفعيل مستخدم مع إبطال جلساته
+      operationId: postAdminUsersIdStatus
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Reuse the same UUID for the same intent on retries.
+      security:
+      - Operator: []
+      responses:
+        '200':
+          description: إيقاف أو تفعيل مستخدم مع إبطال جلساته
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/UserSummary'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+      x-phase: P1
+      x-scope: operator
+      x-permission: user.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserStatusInput'
   /admin/users/{id}/revoke-sessions:
     post:
       tags:
@@ -7929,6 +8042,71 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Extend'
+  /admin/subscriptions/{id}/adjust:
+    post:
+      tags:
+      - A06
+      summary: تعديل حالة الاشتراك ونهايته بسبب
+      operationId: postAdminSubscriptionsIdAdjust
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Reuse the same UUID for the same intent on retries.
+      security:
+      - Operator: []
+      responses:
+        '200':
+          description: تعديل حالة الاشتراك ونهايته بسبب
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Subscription'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+        '503':
+          $ref: '#/components/responses/E503'
+      x-phase: P1
+      x-scope: operator
+      x-permission: subscription.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionAdjust'
   /admin/payments:
     get:
       tags:
@@ -11658,7 +11836,7 @@ components:
         password:
           type: string
           minLength: 1
-          maxLength: 4096
+          maxLength: 128
       required:
       - identifier
       - password
@@ -11804,9 +11982,17 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Access'
+        identifier:
+          type: string
+          minLength: 1
+          maxLength: 240
+        mustChangePassword:
+          type: boolean
       required:
       - id
       - name
+      - identifier
+      - mustChangePassword
       - memberships
     CreateBusiness:
       type: object
@@ -13306,7 +13492,7 @@ components:
         sizeBytes:
           type: integer
           minimum: 1
-          maximum: 99999999
+          maximum: 20971520
       required:
       - purpose
       - fileName
@@ -13482,10 +13668,10 @@ components:
           - cancelled
         start:
           type: string
-          format: date-time
+          format: date
         end:
           type: string
-          format: date-time
+          format: date
         version:
           type: integer
           minimum: 1
@@ -13725,45 +13911,14 @@ components:
         email:
           type: string
           format: email
+          maxLength: 240
         password:
           type: string
           minLength: 1
-          maxLength: 4096
+          maxLength: 128
       required:
       - email
       - password
-    Challenge:
-      type: object
-      additionalProperties: false
-      properties:
-        challengeId:
-          type: string
-          format: uuid
-        expiresAt:
-          type: string
-          format: date-time
-        maskedDestination:
-          type: string
-          minLength: 1
-          maxLength: 240
-      required:
-      - challengeId
-      - expiresAt
-      - maskedDestination
-    Verify:
-      type: object
-      additionalProperties: false
-      properties:
-        challengeId:
-          type: string
-          format: uuid
-        code:
-          type: string
-          minLength: 1
-          maxLength: 240
-      required:
-      - challengeId
-      - code
     OperatorSession:
       type: object
       additionalProperties: false
@@ -13918,10 +14073,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MembershipInfo'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 240
+        mustChangePassword:
+          type: boolean
       required:
       - id
       - code
+      - name
       - maskedContact
+      - mustChangePassword
       - active
       - memberships
     Extend:
@@ -13934,7 +14097,7 @@ components:
           maximum: 99999999
         end:
           type: string
-          format: date-time
+          format: date
         reason:
           type: string
           minLength: 1
@@ -13993,10 +14156,10 @@ components:
           type: boolean
         start:
           type: string
-          format: date-time
+          format: date
         end:
           type: string
-          format: date-time
+          format: date
         internalNotes:
           type: array
           items:
@@ -14068,10 +14231,10 @@ components:
           maximum: 99999999
         expectedStart:
           type: string
-          format: date-time
+          format: date
         expectedEnd:
           type: string
-          format: date-time
+          format: date
       required:
       - version
       - expectedStart
@@ -14988,7 +15151,7 @@ components:
           maxLength: 240
         password:
           type: string
-          minLength: 10
+          minLength: 14
           maxLength: 128
           writeOnly: true
       required:
@@ -15033,7 +15196,7 @@ components:
         currentPassword:
           type: string
           minLength: 1
-          maxLength: 4096
+          maxLength: 128
         newPassword:
           type: string
           minLength: 10
@@ -15201,6 +15364,145 @@ components:
       required:
       - contact
       - consent
+    OperatorReset:
+      type: object
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 4096
+        password:
+          type: string
+          minLength: 14
+          maxLength: 128
+          writeOnly: true
+      required:
+      - token
+      - password
+    StepUpInput:
+      type: object
+      additionalProperties: false
+      properties:
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+          writeOnly: true
+      required:
+      - password
+    ProfileUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 240
+      required:
+      - name
+    AdminAccountInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 240
+        identifier:
+          type: string
+          minLength: 1
+          maxLength: 240
+        temporaryPassword:
+          type: string
+          minLength: 10
+          maxLength: 128
+          writeOnly: true
+        businessName:
+          type: string
+          minLength: 1
+          maxLength: 240
+        industrySlug:
+          type: string
+          minLength: 1
+          maxLength: 240
+      required:
+      - name
+      - identifier
+      - temporaryPassword
+      - businessName
+      - industrySlug
+    AdminAccount:
+      type: object
+      additionalProperties: false
+      properties:
+        userId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 240
+        identifier:
+          type: string
+          minLength: 1
+          maxLength: 240
+        active:
+          type: boolean
+        mustChangePassword:
+          type: boolean
+        business:
+          $ref: '#/components/schemas/Business'
+        subscription:
+          $ref: '#/components/schemas/Subscription'
+      required:
+      - userId
+      - name
+      - identifier
+      - active
+      - mustChangePassword
+      - business
+      - subscription
+    UserStatusInput:
+      type: object
+      additionalProperties: false
+      properties:
+        active:
+          type: boolean
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 4000
+      required:
+      - active
+      - reason
+    SubscriptionAdjust:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          maximum: 99999999
+        state:
+          type: string
+          enum:
+          - trial
+          - active
+          - expired
+          - cancelled
+        end:
+          type: string
+          format: date
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 4000
+      required:
+      - version
+      - state
+      - end
+      - reason
   securitySchemes:
     User:
       type: http

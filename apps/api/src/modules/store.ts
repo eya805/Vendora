@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Db } from '../db/client.js';
 import { uuid, err, nowIso } from '../shared/core.js';
 
@@ -27,9 +29,30 @@ export async function entList(db:Db,kind:string,tenantId?:string|null){
 }
 export async function entUpdate(db:Db,row:any,data:any,status?:string){
   const merged={...row.data,...data};
-  const rows=await db.query(`UPDATE entities SET data=$2::jsonb,status=$3,version=version+1,updated_at=now() WHERE id=$1 RETURNING *`,[row.id,JSON.stringify(merged),status??merged.status??row.status]);
+  for(const k of Object.keys(merged))if(merged[k]===undefined)delete merged[k];
+  // Optimistic lock: a concurrent writer that already bumped the version
+  // wins, and this update fails loudly instead of silently overwriting it.
+  const rows=await db.query(`UPDATE entities SET data=$2::jsonb,status=$3,version=version+1,updated_at=now() WHERE id=$1 AND version=$4 RETURNING *`,[row.id,JSON.stringify(merged),status??merged.status??row.status,row.version]);
+  if(!rows[0])throw err.conflict('STALE_VERSION','البيانات اتغيرت، حدّث وحاول تاني.');
   return rows[0];
 }
+// --- local file storage boundary -------------------------------------------
+// Files are stored under server-generated names inside UPLOAD_DIR only.
+// Client-supplied names never reach the filesystem path, and any path read
+// back from the database is re-checked against the directory before use.
+export const uploadDir=()=>path.resolve(process.env.UPLOAD_DIR||'./uploads');
+export function uploadPathFor(serverName:string){
+  const dir=uploadDir();fs.mkdirSync(dir,{recursive:true});
+  const resolved=path.resolve(dir,path.basename(serverName));
+  if(path.dirname(resolved)!==dir)throw err.validation('اسم ملف غير صالح.');
+  return resolved;
+}
+export function safeStoredPath(stored:any):string|null{
+  if(typeof stored!=='string'||!stored)return null;
+  const dir=uploadDir();const resolved=path.resolve(stored);
+  return path.dirname(resolved)===dir?resolved:null;
+}
+export const escapeHtml=(s:any)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] as string));
 export const view=(row:any,extra:any={})=>({id:row.id,...row.data,...extra,version:row.version,createdAt:row.created_at instanceof Date?row.created_at.toISOString():row.created_at});
 export async function audit(db:Db,tenantId:string|null,actor:string,action:string,reference:string,result='ok',reason?:string,data:any={}){
   const id=uuid();

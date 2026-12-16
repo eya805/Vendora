@@ -20,8 +20,19 @@ function wrap(run:(t:string,p?:any[])=>Promise<any>, txFn:(fn:(db:Db)=>Promise<a
     tx:txFn, async migrate(){await run(MIGRATION_SQL);}, close, drizzle, kind
   };return db;
 }
-export function createPgDb(url=process.env.DATABASE_URL||'postgres://supplier:supplier@localhost:5432/supplier'):Db{
-  const pool=new pg.Pool({connectionString:url});
+export function createPgDb(url=process.env.DATABASE_URL):Db{
+  if(!url)throw new Error('DATABASE_URL is required (no built-in database credentials).');
+  const maxRaw=Number(process.env.DATABASE_POOL_MAX||10);
+  const max=Number.isInteger(maxRaw)?Math.min(50,Math.max(1,maxRaw)):10;
+  const pool=new pg.Pool({
+    connectionString:url,
+    max,
+    idleTimeoutMillis:30000,
+    connectionTimeoutMillis:10000,
+    // Managed Postgres usually carries sslmode in the URL; DATABASE_SSL=true
+    // forces TLS with certificate verification when the URL does not.
+    ...(process.env.DATABASE_SSL==='true'?{ssl:{rejectUnauthorized:true}}:{}),
+  });
   const run=async(t:string,p:any[]=[])=>(await pool.query(t,p));
   return wrap(run,async(fn)=>{const c=await pool.connect();try{await c.query('BEGIN');const inner=wrap(async(t,p=[])=>c.query(t,p),async(f)=>f(inner),async()=>{},drizzlePg(c as any,{schema}),'postgres');const r=await fn(inner);await c.query('COMMIT');return r;}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}},async()=>pool.end(),drizzlePg(pool,{schema}),'postgres');
 }

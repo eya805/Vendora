@@ -76,6 +76,7 @@ export const inventoryHandlers:Record<string,Handler>={
   async patchProductsId(ctx){
     const p=await productRow(ctx.db,ctx.tenantId!,ctx.params.id);
     if(p.version!==ctx.body.version)throw err.conflict('STALE_VERSION','الصنف اتغير، حدّث وحاول تاني.');
+    if(ctx.body.categoryId)await entGet(ctx.db,'product_category',ctx.body.categoryId,ctx.tenantId);
     try{
       await ctx.db.query(`UPDATE products SET name=$2,normalized_name=$3,sku=$4,barcode=$5,reorder_level_milli=$6,category_id=$7,fields=$8::jsonb,version=version+1 WHERE id=$1 AND tenant_id=$9`,
       [p.id,ctx.body.name,normalizeArabic(ctx.body.name),ctx.body.sku??p.sku,ctx.body.barcode??p.barcode,ctx.body.reorderLevel?parseQty(ctx.body.reorderLevel,'reorderLevel',true).toString():p.reorder_level_milli,ctx.body.categoryId??p.category_id,JSON.stringify(ctx.body.fields??p.fields??[]),ctx.tenantId]);
@@ -166,6 +167,8 @@ export const inventoryHandlers:Record<string,Handler>={
     return rows.map((r:any)=>({id:r.id,productId:r.product_id,documentId:r.document_id||r.id,type:r.type,quantityDelta:fmtQty(BigInt(r.qty_delta_milli)),balance:fmtQty(BigInt(r.balance_after_milli)),...(canCost(ctx)?{valueDelta:fmtMoney(BigInt(r.value_delta_piasters))}:{}),at:new Date(r.created_at).toISOString()}));
   },
   async postInventoryAdjustments(ctx){
+    if(!Array.isArray(ctx.body.lines)||ctx.body.lines.length>500)throw err.validation('سطور الجرد بحد أقصى ٥٠٠.');
+    if(ctx.body.lines.some((l:any)=>l.unitCost!==undefined)&&!canCost(ctx))throw err.forbidden('إدخال تكلفة يحتاج صلاحية الاطلاع على التكلفة.');
     return ctx.db.tx(async(db)=>{
       const movements:any[]=[];const adjId=uuid();
       for(const line of ctx.body.lines){
@@ -200,7 +203,7 @@ export const inventoryHandlers:Record<string,Handler>={
   },
   async getReportsDeadStock(ctx){
     const days=Number(ctx.query.days||30);const cutoff=Date.now()-days*86400e3;
-    const rows=await ctx.db.query(`SELECT p.*,COALESCE(b.qty_milli,0) AS qty,COALESCE(b.value_piasters,0) AS value,(SELECT max(created_at) FROM stock_movements m WHERE m.product_id=p.id AND m.type='out') AS last_sale FROM products p LEFT JOIN inventory_balances b ON b.product_id=p.id AND b.tenant_id=p.tenant_id WHERE p.tenant_id=$1 AND p.archived=false`,[ctx.tenantId]);
+    const rows=await ctx.db.query(`SELECT p.*,COALESCE(b.qty_milli,0) AS qty,COALESCE(b.value_piasters,0) AS value,(SELECT max(created_at) FROM stock_movements m WHERE m.product_id=p.id AND m.tenant_id=p.tenant_id AND m.type='out') AS last_sale FROM products p LEFT JOIN inventory_balances b ON b.product_id=p.id AND b.tenant_id=p.tenant_id WHERE p.tenant_id=$1 AND p.archived=false`,[ctx.tenantId]);
     return rows.filter((p:any)=>BigInt(p.qty)>0n&&(!p.last_sale||new Date(p.last_sale).getTime()<cutoff))
       .map((p:any)=>({productId:p.id,name:p.name,available:fmtQty(BigInt(p.qty)),...(p.last_sale?{lastSaleAt:new Date(p.last_sale).toISOString()}:{}),...(canCost(ctx)?{value:fmtMoney(BigInt(p.value))}:{})}));
   },

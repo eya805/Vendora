@@ -6,6 +6,7 @@ import type { Product, SaleResult } from '../api/types';
 import { Button, EmptyState, ErrorState, Field, FormError, Loading, MoneyInput, ResponsiveDialog, Select, SpinnerLabel, TextInput, Toast, fieldErrors } from '../components/ui';
 import { formatDecimalString, formatMoney, formatQuantity, isNegativeMoney, parseMoney, parseQuantity } from '../lib/numbers';
 import { useIntent } from '../lib/intent';
+import { SupplierHeader } from '../auth';
 
 type Dialog = { kind: 'add' } | { kind: 'purchase' | 'sale'; product: Product } | { kind: 'result'; product: Product; result: SaleResult; deliveryCost: string } | null;
 const presets = ['قطعة', 'باكت', 'كرتونة', 'كيلو', 'لتر'];
@@ -17,6 +18,7 @@ export default function ProductsPage() {
   const [error, setError] = useState<unknown>(null); const [dialog, setDialog] = useState<Dialog>(null);
   const [toast, setToast] = useState(''); const [toastWarning, setToastWarning] = useState(false); const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const requestSeq = useRef(0);
+  const canWrite = session.supplierPermissions.includes('products.write');
 
   const load = useCallback(async (term = search) => {
     const seq = ++requestSeq.current; setLoading(true);
@@ -41,12 +43,9 @@ export default function ProductsPage() {
   }
 
   return <div className="min-h-dvh bg-white">
-    <header className="border-b border-line">
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
-        <div><p dir="ltr" className="text-start text-sm font-bold tracking-wide text-primary">Vendora</p><h1 className="text-3xl font-bold leading-10">الأصناف</h1></div>
-        <div className="flex items-center gap-2">{apiMode === 'mock' && <Link className="hidden min-h-12 items-center px-3 text-sm font-semibold text-muted hover:text-primary sm:inline-flex" to="/admin">إدارة المنصة</Link>}{session.supplierPermissions.includes('products.write') && <Button className="hidden sm:inline-flex" onClick={() => setDialog({ kind: 'add' })}><Plus />إضافة صنف</Button>}</div>
-      </div>
-    </header>
+    <SupplierHeader title="الأصناف">
+      <div className="flex items-center gap-2">{apiMode === 'mock' && <Link className="hidden min-h-12 items-center px-3 text-sm font-semibold text-muted hover:text-primary sm:inline-flex" to="/admin">إدارة المنصة</Link>}{canWrite && <Button className="hidden sm:inline-flex" onClick={() => setDialog({ kind: 'add' })}><Plus />إضافة صنف</Button>}</div>
+    </SupplierHeader>
     <main className="mx-auto max-w-[1200px] px-4 pb-32 pt-6 sm:px-6 sm:pb-12">
       <div className="relative mb-5 max-w-xl">
         <Search className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-muted" size={21} />
@@ -55,7 +54,7 @@ export default function ProductsPage() {
       {error !== null && products.length > 0 && <div className="mb-5"><ErrorState error={error} retry={() => void load()} /></div>}
       {loading && products.length === 0 ? <Loading /> : error !== null && products.length === 0 ? <ErrorState error={error} retry={() => void load()} />
         : products.length === 0 ? search ? <EmptyState title="مفيش صنف بالاسم ده"><Button variant="outline" onClick={() => setSearch('')}>امسح البحث</Button></EmptyState>
-          : <EmptyState title="لسه مفيش أصناف"><Button onClick={() => setDialog({ kind: 'add' })}><Plus />إضافة صنف</Button></EmptyState>
+          : <EmptyState title="لسه مفيش أصناف">{canWrite ? <Button onClick={() => setDialog({ kind: 'add' })}><Plus />إضافة صنف</Button> : <p className="text-muted">صلاحيتك للقراءة بس، فمش هتقدر تضيف أصناف.</p>}</EmptyState>
         : <>
           <div className="overflow-hidden rounded-xl border border-line">
             <div className="hidden grid-cols-[1fr_1fr_auto] gap-6 border-b border-line bg-admin px-6 py-4 font-medium sm:grid"><span>اسم الصنف</span><span>الكمية المتوفرة</span><span className="sr-only">إجراء</span></div>
@@ -73,7 +72,7 @@ export default function ProductsPage() {
           {lastUpdated && <p className="mt-5 text-sm text-muted">آخر تحديث {new Intl.DateTimeFormat('ar-EG', { timeStyle: 'short' }).format(lastUpdated)}</p>}
         </>}
     </main>
-    {products.length > 0 && <div className="fixed inset-x-0 bottom-0 border-t border-line bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:hidden"><Button className="w-full" onClick={() => setDialog({ kind: 'add' })}><Plus />إضافة صنف</Button></div>}
+    {products.length > 0 && canWrite && <div className="fixed inset-x-0 bottom-0 border-t border-line bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:hidden"><Button className="w-full" onClick={() => setDialog({ kind: 'add' })}><Plus />إضافة صنف</Button></div>}
     {toast && <Toast message={toast} warning={toastWarning} />}
     {dialog?.kind === 'add' && <AddProduct close={() => setDialog(null)} done={async () => { setDialog(null); setToast('تمت إضافة الصنف'); await load(''); setSearch(''); }} />}
     {dialog?.kind === 'purchase' && <Purchase product={dialog.product} close={() => setDialog(null)} done={async (msg) => { setDialog(null); setToast(msg); await load(); }} />}

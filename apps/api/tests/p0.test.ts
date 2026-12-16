@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { setup, makeTenant, key, auth } from './helpers.js';
+import { setup, makeTenant, key, auth, WEB } from './helpers.js';
 
 let db:any, req:any, token:string, tenantId:string, productId:string;
 const purchaseKey=key();
@@ -128,17 +128,23 @@ describe('isolation, permissions, refresh',()=>{
     expect(denied.status).toBe(403);
   });
 
-  it('refresh cookie requires CSRF and rotates',async()=>{
+  it('refresh requires the web client header, checks CSRF when sent, and rotates',async()=>{
     const login=await req.post('/api/v1/auth/login').send({identifier:'hazem@test.local',password:'password123'});
     expect(login.status).toBe(200);
     const cookies=(login.headers['set-cookie'] as string[]).map(c=>c.split(';')[0]);
     const csrf=cookies.find(c=>c.startsWith('supplier_csrf='))!.split('=')[1];
-    const noCsrf=await req.post('/api/v1/auth/refresh').set('Cookie',cookies.join('; '));
-    expect(noCsrf.status).toBe(403);
-    const ok=await req.post('/api/v1/auth/refresh').set('Cookie',cookies.join('; ')).set('X-CSRF-Token',decodeURIComponent(csrf));
+    const noClient=await req.post('/api/v1/auth/refresh').set('Cookie',cookies.join('; '));
+    expect(noClient.status).toBe(403);
+    const badCsrf=await req.post('/api/v1/auth/refresh').set(WEB).set('Cookie',cookies.join('; ')).set('X-CSRF-Token','wrong');
+    expect(badCsrf.status).toBe(403);
+    const badOrigin=await req.post('/api/v1/auth/refresh').set(WEB).set('Cookie',cookies.join('; ')).set('Origin','https://evil.example');
+    expect(badOrigin.status).toBe(403);
+    const ok=await req.post('/api/v1/auth/refresh').set(WEB).set('Cookie',cookies.join('; ')).set('X-CSRF-Token',decodeURIComponent(csrf));
     expect(ok.status).toBe(200);
     expect(ok.body.data.accessToken).toBeTruthy();
-    const reuse=await req.post('/api/v1/auth/refresh').set('Cookie',cookies.join('; ')).set('X-CSRF-Token',decodeURIComponent(csrf));
+    // the access token of the rotated-away session is dead too
+    expect((await req.get('/api/v1/me').set(auth(login.body.data.accessToken))).status).toBe(401);
+    const reuse=await req.post('/api/v1/auth/refresh').set(WEB).set('Cookie',cookies.join('; ')).set('X-CSRF-Token',decodeURIComponent(csrf));
     expect(reuse.status).toBe(401);
   });
 });

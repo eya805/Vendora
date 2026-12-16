@@ -12,7 +12,8 @@ export function prepareSale(body: Body, token: string, key: string) {
     headers: {
       Authorization: 'Bearer ' + token,
       'Content-Type': 'application/json',
-      'Idempotency-Key': key
+      'Idempotency-Key': key,
+      'X-Vendora-Client': 'web'
     },
     body: JSON.stringify(body)
   } as const

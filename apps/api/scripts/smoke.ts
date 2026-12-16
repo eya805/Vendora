@@ -1,14 +1,15 @@
-process.env.JWT_SECRET='smoke-secret-at-least-32-characters!!';
+import { randomBytes, randomUUID } from 'node:crypto';
+// Ephemeral local smoke secret only; real deployments must set JWT_SECRET.
+process.env.JWT_SECRET||=randomBytes(32).toString('hex');
 import { createPgliteDb } from '../src/db/client.js';
 import { createApp } from '../src/app.js';
 import { seedPlatform } from '../src/db/seed-data.js';
-import { randomUUID } from 'node:crypto';
 const db=await createPgliteDb(); await db.migrate(); await seedPlatform(db);
 const srv=createApp(db).listen(0);
 const base=`http://127.0.0.1:${(srv.address() as any).port}/api/v1`;
 const call=async(method:string,path:string,body?:any,token?:string,idem=false)=>{
-  const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{}),...(idem?{'Idempotency-Key':randomUUID()}:{})},body:body?JSON.stringify(body):undefined});
-  const j:any=await r.json(); console.log(method,path,r.status,JSON.stringify(j.data??j.error).slice(0,220)); return j;
+  const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json','X-Vendora-Client':'web',...(token?{Authorization:`Bearer ${token}`}:{}),...(idem?{'Idempotency-Key':randomUUID()}:{})},body:body?JSON.stringify(body):undefined});
+  const j:any=await r.json(); const shown=j.data&&typeof j.data==='object'?{...j.data,accessToken:undefined}:j.error; console.log(method,path,r.status,JSON.stringify(shown).slice(0,220)); return j;
 };
 const reg=await call('POST','/auth/register',{name:'حازم',identifier:'smoke@test.local',password:'password123'},undefined,true);
 let token=reg.data.accessToken;
