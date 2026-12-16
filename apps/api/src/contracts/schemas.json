@@ -1,0 +1,2416 @@
+{
+ "Ok": {
+  "required": [
+   "ok"
+  ],
+  "props": [
+   "ok"
+  ],
+  "additional": false
+ },
+ "Issue": {
+  "required": [
+   "field",
+   "message"
+  ],
+  "props": [
+   "field",
+   "message"
+  ],
+  "additional": false
+ },
+ "Fault": {
+  "required": [
+   "code",
+   "message",
+   "requestId"
+  ],
+  "props": [
+   "code",
+   "message",
+   "requestId",
+   "details"
+  ],
+  "additional": false
+ },
+ "ErrorResponse": {
+  "required": [
+   "error"
+  ],
+  "props": [
+   "error"
+  ],
+  "additional": false
+ },
+ "Meta": {
+  "required": [
+   "requestId"
+  ],
+  "props": [
+   "requestId",
+   "nextCursor"
+  ],
+  "additional": false
+ },
+ "Reason": {
+  "required": [
+   "reason"
+  ],
+  "props": [
+   "reason"
+  ],
+  "additional": false
+ },
+ "Version": {
+  "required": [
+   "version"
+  ],
+  "props": [
+   "version"
+  ],
+  "additional": false
+ },
+ "Change": {
+  "required": [
+   "version",
+   "reason"
+  ],
+  "props": [
+   "version",
+   "reason"
+  ],
+  "additional": false
+ },
+ "Link": {
+  "required": [
+   "url",
+   "expiresAt"
+  ],
+  "props": [
+   "url",
+   "expiresAt"
+  ],
+  "additional": false
+ },
+ "Field": {
+  "required": [
+   "key",
+   "label",
+   "kind",
+   "required"
+  ],
+  "props": [
+   "key",
+   "label",
+   "kind",
+   "options",
+   "required"
+  ],
+  "additional": false
+ },
+ "Attr": {
+  "required": [
+   "key",
+   "value"
+  ],
+  "props": [
+   "key",
+   "value"
+  ],
+  "additional": false
+ },
+ "Profile": {
+  "required": [
+   "slug",
+   "name",
+   "description",
+   "units",
+   "fields",
+   "widgets",
+   "features"
+  ],
+  "props": [
+   "slug",
+   "name",
+   "description",
+   "units",
+   "fields",
+   "widgets",
+   "features"
+  ],
+  "additional": false
+ },
+ "Industry": {
+  "required": [
+   "id",
+   "slug",
+   "name",
+   "summary",
+   "status",
+   "examples"
+  ],
+  "props": [
+   "id",
+   "slug",
+   "name",
+   "summary",
+   "status",
+   "examples"
+  ],
+  "additional": false
+ },
+ "Plan": {
+  "required": [
+   "id",
+   "version",
+   "name",
+   "monthlyPrice",
+   "seats",
+   "features",
+   "description"
+  ],
+  "props": [
+   "id",
+   "version",
+   "name",
+   "monthlyPrice",
+   "seats",
+   "features",
+   "description"
+  ],
+  "additional": false
+ },
+ "PublicInfo": {
+  "required": [
+   "title",
+   "supportContact",
+   "faq"
+  ],
+  "props": [
+   "title",
+   "supportContact",
+   "announcement",
+   "faq"
+  ],
+  "additional": false
+ },
+ "Faq": {
+  "required": [
+   "question",
+   "answer"
+  ],
+  "props": [
+   "question",
+   "answer"
+  ],
+  "additional": false
+ },
+ "LeadInput": {
+  "required": [
+   "contact",
+   "source",
+   "consent"
+  ],
+  "props": [
+   "contact",
+   "source",
+   "industrySlug",
+   "request",
+   "consent"
+  ],
+  "additional": false
+ },
+ "Ref": {
+  "required": [
+   "id",
+   "code"
+  ],
+  "props": [
+   "id",
+   "code"
+  ],
+  "additional": false
+ },
+ "Credentials": {
+  "required": [
+   "identifier",
+   "password"
+  ],
+  "props": [
+   "identifier",
+   "password"
+  ],
+  "additional": false
+ },
+ "Registration": {
+  "required": [
+   "name",
+   "identifier",
+   "password"
+  ],
+  "props": [
+   "name",
+   "identifier",
+   "password"
+  ],
+  "additional": false
+ },
+ "AuthResult": {
+  "required": [
+   "accessToken",
+   "expiresAt",
+   "userId"
+  ],
+  "props": [
+   "accessToken",
+   "expiresAt",
+   "userId",
+   "tenantId"
+  ],
+  "additional": false
+ },
+ "Recovery": {
+  "required": [
+   "identifier"
+  ],
+  "props": [
+   "identifier"
+  ],
+  "additional": false
+ },
+ "Reset": {
+  "required": [
+   "token",
+   "password"
+  ],
+  "props": [
+   "token",
+   "password"
+  ],
+  "additional": false
+ },
+ "Choice": {
+  "required": [
+   "tenantId"
+  ],
+  "props": [
+   "tenantId"
+  ],
+  "additional": false
+ },
+ "Member": {
+  "required": [
+   "id",
+   "userId",
+   "name",
+   "role",
+   "active",
+   "version"
+  ],
+  "props": [
+   "id",
+   "userId",
+   "name",
+   "role",
+   "active",
+   "version"
+  ],
+  "additional": false
+ },
+ "Access": {
+  "required": [
+   "membershipId",
+   "businessName",
+   "tenantId",
+   "role"
+  ],
+  "props": [
+   "membershipId",
+   "businessName",
+   "tenantId",
+   "role"
+  ],
+  "additional": false
+ },
+ "Identity": {
+  "required": [
+   "id",
+   "name",
+   "memberships"
+  ],
+  "props": [
+   "id",
+   "name",
+   "memberships"
+  ],
+  "additional": false
+ },
+ "CreateBusiness": {
+  "required": [
+   "name",
+   "industrySlug"
+  ],
+  "props": [
+   "name",
+   "industrySlug"
+  ],
+  "additional": false
+ },
+ "Business": {
+  "required": [
+   "id",
+   "name",
+   "industrySlug",
+   "currency",
+   "timeZone",
+   "version"
+  ],
+  "props": [
+   "id",
+   "name",
+   "industrySlug",
+   "currency",
+   "timeZone",
+   "version"
+  ],
+  "additional": false
+ },
+ "BusinessUpdate": {
+  "required": [
+   "name",
+   "industrySlug",
+   "version"
+  ],
+  "props": [
+   "name",
+   "industrySlug",
+   "version"
+  ],
+  "additional": false
+ },
+ "Workspace": {
+  "required": [
+   "tenant",
+   "member",
+   "permissions",
+   "capabilities",
+   "profile",
+   "subscription"
+  ],
+  "props": [
+   "tenant",
+   "member",
+   "permissions",
+   "capabilities",
+   "profile",
+   "subscription"
+  ],
+  "additional": false
+ },
+ "Invite": {
+  "required": [
+   "identifier",
+   "role"
+  ],
+  "props": [
+   "identifier",
+   "role"
+  ],
+  "additional": false
+ },
+ "Accept": {
+  "required": [
+   "token"
+  ],
+  "props": [
+   "token"
+  ],
+  "additional": false
+ },
+ "RoleChange": {
+  "required": [
+   "version",
+   "role"
+  ],
+  "props": [
+   "version",
+   "role"
+  ],
+  "additional": false
+ },
+ "Audit": {
+  "required": [
+   "id",
+   "at",
+   "actor",
+   "action",
+   "reference",
+   "result"
+  ],
+  "props": [
+   "id",
+   "at",
+   "actor",
+   "action",
+   "reference",
+   "result",
+   "reason"
+  ],
+  "additional": false
+ },
+ "ProductCreate": {
+  "required": [
+   "name",
+   "unit"
+  ],
+  "props": [
+   "name",
+   "unit"
+  ],
+  "additional": false
+ },
+ "Product": {
+  "required": [
+   "id",
+   "name",
+   "unit",
+   "available",
+   "version",
+   "archived"
+  ],
+  "props": [
+   "id",
+   "name",
+   "unit",
+   "available",
+   "version",
+   "archived",
+   "averageCost",
+   "value",
+   "sku",
+   "barcode",
+   "reorderLevel",
+   "categoryId",
+   "fields"
+  ],
+  "additional": false
+ },
+ "ProductUpdate": {
+  "required": [
+   "version",
+   "name"
+  ],
+  "props": [
+   "version",
+   "name",
+   "sku",
+   "barcode",
+   "reorderLevel",
+   "categoryId",
+   "fields"
+  ],
+  "additional": false
+ },
+ "Unit": {
+  "required": [
+   "id",
+   "name",
+   "factor"
+  ],
+  "props": [
+   "id",
+   "name",
+   "factor",
+   "barcode"
+  ],
+  "additional": false
+ },
+ "NewUnit": {
+  "required": [
+   "name",
+   "factor",
+   "version"
+  ],
+  "props": [
+   "name",
+   "factor",
+   "barcode",
+   "version"
+  ],
+  "additional": false
+ },
+ "Label": {
+  "required": [
+   "name"
+  ],
+  "props": [
+   "name"
+  ],
+  "additional": false
+ },
+ "Named": {
+  "required": [
+   "id",
+   "name"
+  ],
+  "props": [
+   "id",
+   "name"
+  ],
+  "additional": false
+ },
+ "QuickPurchase": {
+  "required": [
+   "productId",
+   "quantity",
+   "goodsTotal",
+   "inboundFreight"
+  ],
+  "props": [
+   "productId",
+   "quantity",
+   "goodsTotal",
+   "inboundFreight"
+  ],
+  "additional": false
+ },
+ "QuickSale": {
+  "required": [
+   "productId",
+   "quantity",
+   "unitPrice",
+   "deliveryCost"
+  ],
+  "props": [
+   "productId",
+   "quantity",
+   "unitPrice",
+   "deliveryCost"
+  ],
+  "additional": false
+ },
+ "PurchaseResult": {
+  "required": [
+   "invoiceId",
+   "movementId",
+   "available",
+   "stockValue",
+   "averageCost"
+  ],
+  "props": [
+   "invoiceId",
+   "movementId",
+   "available",
+   "stockValue",
+   "averageCost"
+  ],
+  "additional": false
+ },
+ "SaleResult": {
+  "required": [
+   "invoiceId",
+   "movementId",
+   "available",
+   "salesTotal"
+  ],
+  "props": [
+   "invoiceId",
+   "movementId",
+   "available",
+   "salesTotal",
+   "costOfGoods",
+   "grossProfit",
+   "afterDelivery"
+  ],
+  "additional": false
+ },
+ "Movement": {
+  "required": [
+   "id",
+   "productId",
+   "documentId",
+   "type",
+   "quantityDelta",
+   "balance",
+   "at"
+  ],
+  "props": [
+   "id",
+   "productId",
+   "documentId",
+   "type",
+   "quantityDelta",
+   "balance",
+   "valueDelta",
+   "at"
+  ],
+  "additional": false
+ },
+ "Balance": {
+  "required": [
+   "productId",
+   "available",
+   "version"
+  ],
+  "props": [
+   "productId",
+   "available",
+   "version",
+   "value",
+   "averageCost"
+  ],
+  "additional": false
+ },
+ "CountLine": {
+  "required": [
+   "productId",
+   "balanceVersion",
+   "counted"
+  ],
+  "props": [
+   "productId",
+   "balanceVersion",
+   "counted",
+   "unitCost"
+  ],
+  "additional": false
+ },
+ "Adjustment": {
+  "required": [
+   "type",
+   "reason",
+   "lines"
+  ],
+  "props": [
+   "type",
+   "reason",
+   "lines"
+  ],
+  "additional": false
+ },
+ "AdjustmentResult": {
+  "required": [
+   "id",
+   "movements"
+  ],
+  "props": [
+   "id",
+   "movements"
+  ],
+  "additional": false
+ },
+ "Quote": {
+  "required": [
+   "productId",
+   "unitCost",
+   "quotedAt"
+  ],
+  "props": [
+   "productId",
+   "unitCost",
+   "quotedAt",
+   "supplierId"
+  ],
+  "additional": false
+ },
+ "Price": {
+  "required": [
+   "productId",
+   "partyId",
+   "unitPrice"
+  ],
+  "props": [
+   "productId",
+   "partyId",
+   "unitPrice"
+  ],
+  "additional": false
+ },
+ "Dashboard": {
+  "required": [
+   "sales",
+   "receipts",
+   "lowStockCount",
+   "recent"
+  ],
+  "props": [
+   "sales",
+   "receipts",
+   "lowStockCount",
+   "afterDelivery",
+   "recent"
+  ],
+  "additional": false
+ },
+ "Role": {
+  "required": [],
+  "props": [],
+  "additional": null
+ },
+ "PurchaseLine": {
+  "required": [
+   "productId",
+   "quantity",
+   "unitPrice",
+   "discount"
+  ],
+  "props": [
+   "productId",
+   "unitId",
+   "quantity",
+   "bonus",
+   "unitPrice",
+   "discount"
+  ],
+  "additional": false
+ },
+ "SaleLine": {
+  "required": [
+   "productId",
+   "quantity",
+   "unitPrice",
+   "discount"
+  ],
+  "props": [
+   "productId",
+   "unitId",
+   "quantity",
+   "unitPrice",
+   "discount"
+  ],
+  "additional": false
+ },
+ "BuyDraft": {
+  "required": [
+   "supplierId",
+   "lines",
+   "inboundFreight",
+   "freightPayee"
+  ],
+  "props": [
+   "supplierId",
+   "supplierRef",
+   "lines",
+   "inboundFreight",
+   "freightPayee"
+  ],
+  "additional": false
+ },
+ "SellDraft": {
+  "required": [
+   "lines",
+   "deliveryCharge",
+   "deliveryCost"
+  ],
+  "props": [
+   "customerId",
+   "lines",
+   "deliveryCharge",
+   "deliveryCost",
+   "dueDate"
+  ],
+  "additional": false
+ },
+ "EditBuy": {
+  "required": [
+   "version",
+   "draft"
+  ],
+  "props": [
+   "version",
+   "draft"
+  ],
+  "additional": false
+ },
+ "EditSell": {
+  "required": [
+   "version",
+   "draft"
+  ],
+  "props": [
+   "version",
+   "draft"
+  ],
+  "additional": false
+ },
+ "InvoiceLine": {
+  "required": [
+   "id",
+   "productId",
+   "name",
+   "unit",
+   "factor",
+   "quantity",
+   "baseQuantity",
+   "unitPrice",
+   "discount",
+   "lineTotal"
+  ],
+  "props": [
+   "id",
+   "productId",
+   "name",
+   "unit",
+   "factor",
+   "quantity",
+   "baseQuantity",
+   "unitPrice",
+   "discount",
+   "lineTotal",
+   "bonus",
+   "allocatedFreight",
+   "cost"
+  ],
+  "additional": false
+ },
+ "InvoiceRow": {
+  "required": [
+   "id",
+   "code",
+   "kind",
+   "status",
+   "total",
+   "due",
+   "paymentStatus",
+   "version",
+   "createdAt"
+  ],
+  "props": [
+   "id",
+   "code",
+   "kind",
+   "partyId",
+   "partyName",
+   "status",
+   "total",
+   "due",
+   "paymentStatus",
+   "version",
+   "createdAt"
+  ],
+  "additional": false
+ },
+ "Invoice": {
+  "required": [
+   "header",
+   "lines",
+   "payments",
+   "returns"
+  ],
+  "props": [
+   "header",
+   "lines",
+   "inboundFreight",
+   "freightPayee",
+   "deliveryCharge",
+   "deliveryCost",
+   "dueDate",
+   "supplierRef",
+   "costOfGoods",
+   "grossProfit",
+   "afterDelivery",
+   "payments",
+   "returns"
+  ],
+  "additional": false
+ },
+ "Preview": {
+  "required": [
+   "total",
+   "alerts",
+   "previewToken"
+  ],
+  "props": [
+   "total",
+   "costOfGoods",
+   "afterDelivery",
+   "replacementGap",
+   "alerts",
+   "previewToken"
+  ],
+  "additional": false
+ },
+ "Confirm": {
+  "required": [
+   "version",
+   "previewToken"
+  ],
+  "props": [
+   "version",
+   "previewToken"
+  ],
+  "additional": false
+ },
+ "ReturnLine": {
+  "required": [
+   "originalLineId",
+   "quantity",
+   "condition"
+  ],
+  "props": [
+   "originalLineId",
+   "quantity",
+   "condition"
+  ],
+  "additional": false
+ },
+ "ReturnInput": {
+  "required": [
+   "invoiceId",
+   "version",
+   "reason",
+   "lines"
+  ],
+  "props": [
+   "invoiceId",
+   "version",
+   "reason",
+   "lines"
+  ],
+  "additional": false
+ },
+ "Returned": {
+  "required": [
+   "id",
+   "invoiceId",
+   "credit",
+   "returnedAt"
+  ],
+  "props": [
+   "id",
+   "invoiceId",
+   "credit",
+   "returnedAt",
+   "priceVariance"
+  ],
+  "additional": false
+ },
+ "PartyInput": {
+  "required": [
+   "name",
+   "customer",
+   "supplier"
+  ],
+  "props": [
+   "name",
+   "phone",
+   "customer",
+   "supplier"
+  ],
+  "additional": false
+ },
+ "PartyUpdate": {
+  "required": [
+   "version",
+   "changes"
+  ],
+  "props": [
+   "version",
+   "changes"
+  ],
+  "additional": false
+ },
+ "Party": {
+  "required": [
+   "id",
+   "name",
+   "customer",
+   "supplier",
+   "version",
+   "receivable",
+   "payable"
+  ],
+  "props": [
+   "id",
+   "name",
+   "phone",
+   "customer",
+   "supplier",
+   "version",
+   "receivable",
+   "payable"
+  ],
+  "additional": false
+ },
+ "Entry": {
+  "required": [
+   "at",
+   "reference",
+   "direction",
+   "amount",
+   "runningBalance"
+  ],
+  "props": [
+   "at",
+   "reference",
+   "direction",
+   "amount",
+   "runningBalance"
+  ],
+  "additional": false
+ },
+ "AccountInput": {
+  "required": [
+   "name",
+   "kind"
+  ],
+  "props": [
+   "name",
+   "kind"
+  ],
+  "additional": false
+ },
+ "Account": {
+  "required": [
+   "id",
+   "name",
+   "kind",
+   "balance"
+  ],
+  "props": [
+   "id",
+   "name",
+   "kind",
+   "balance"
+  ],
+  "additional": false
+ },
+ "Allocation": {
+  "required": [
+   "invoiceId",
+   "amount"
+  ],
+  "props": [
+   "invoiceId",
+   "amount"
+  ],
+  "additional": false
+ },
+ "PaymentInput": {
+  "required": [
+   "partyId",
+   "accountId",
+   "type",
+   "amount"
+  ],
+  "props": [
+   "partyId",
+   "accountId",
+   "type",
+   "amount",
+   "allocations",
+   "returnId",
+   "reference"
+  ],
+  "additional": false
+ },
+ "Payment": {
+  "required": [
+   "id",
+   "code",
+   "at",
+   "status",
+   "details",
+   "version"
+  ],
+  "props": [
+   "id",
+   "code",
+   "at",
+   "status",
+   "details",
+   "version"
+  ],
+  "additional": false
+ },
+ "Transfer": {
+  "required": [
+   "fromAccountId",
+   "toAccountId",
+   "amount"
+  ],
+  "props": [
+   "fromAccountId",
+   "toAccountId",
+   "amount",
+   "note"
+  ],
+  "additional": false
+ },
+ "ExpenseInput": {
+  "required": [
+   "accountId",
+   "category",
+   "amount"
+  ],
+  "props": [
+   "accountId",
+   "category",
+   "amount",
+   "note"
+  ],
+  "additional": false
+ },
+ "Expense": {
+  "required": [
+   "id",
+   "at",
+   "details",
+   "version",
+   "status"
+  ],
+  "props": [
+   "id",
+   "at",
+   "details",
+   "version",
+   "status"
+  ],
+  "additional": false
+ },
+ "Profit": {
+  "required": [
+   "sales",
+   "costOfGoods",
+   "deliveryIncome",
+   "deliveryCost",
+   "afterDelivery",
+   "expenses",
+   "stockLoss",
+   "purchaseVariance",
+   "operatingResult"
+  ],
+  "props": [
+   "sales",
+   "costOfGoods",
+   "deliveryIncome",
+   "deliveryCost",
+   "afterDelivery",
+   "expenses",
+   "stockLoss",
+   "purchaseVariance",
+   "operatingResult"
+  ],
+  "additional": false
+ },
+ "Breakdown": {
+  "required": [
+   "id",
+   "name",
+   "sales",
+   "profit"
+  ],
+  "props": [
+   "id",
+   "name",
+   "sales",
+   "profit"
+  ],
+  "additional": false
+ },
+ "StockReport": {
+  "required": [
+   "productId",
+   "name",
+   "available"
+  ],
+  "props": [
+   "productId",
+   "name",
+   "available",
+   "lastSaleAt",
+   "value"
+  ],
+  "additional": false
+ },
+ "FileInput": {
+  "required": [
+   "purpose",
+   "fileName",
+   "mime",
+   "sizeBytes"
+  ],
+  "props": [
+   "purpose",
+   "fileName",
+   "mime",
+   "sizeBytes"
+  ],
+  "additional": false
+ },
+ "Upload": {
+  "required": [
+   "id",
+   "uploadUrl",
+   "expiresAt"
+  ],
+  "props": [
+   "id",
+   "uploadUrl",
+   "expiresAt"
+  ],
+  "additional": false
+ },
+ "FileStatus": {
+  "required": [
+   "id",
+   "state"
+  ],
+  "props": [
+   "id",
+   "state"
+  ],
+  "additional": false
+ },
+ "ImportInput": {
+  "required": [
+   "fileId",
+   "entity"
+  ],
+  "props": [
+   "fileId",
+   "entity"
+  ],
+  "additional": false
+ },
+ "ImportPreview": {
+  "required": [
+   "id",
+   "validRows",
+   "invalidRows",
+   "issues",
+   "version"
+  ],
+  "props": [
+   "id",
+   "validRows",
+   "invalidRows",
+   "issues",
+   "version"
+  ],
+  "additional": false
+ },
+ "ExportInput": {
+  "required": [
+   "report"
+  ],
+  "props": [
+   "report",
+   "from",
+   "to"
+  ],
+  "additional": false
+ },
+ "Job": {
+  "required": [
+   "id",
+   "state"
+  ],
+  "props": [
+   "id",
+   "state",
+   "outputFileId",
+   "message"
+  ],
+  "additional": false
+ },
+ "Notification": {
+  "required": [
+   "id",
+   "text",
+   "at",
+   "read"
+  ],
+  "props": [
+   "id",
+   "text",
+   "at",
+   "read",
+   "link"
+  ],
+  "additional": false
+ },
+ "Subscription": {
+  "required": [
+   "id",
+   "tenantId",
+   "planId",
+   "planVersion",
+   "state",
+   "start",
+   "end",
+   "version"
+  ],
+  "props": [
+   "id",
+   "tenantId",
+   "planId",
+   "planVersion",
+   "state",
+   "start",
+   "end",
+   "version"
+  ],
+  "additional": false
+ },
+ "Proof": {
+  "required": [
+   "planId",
+   "planVersion",
+   "channel",
+   "reference",
+   "amount",
+   "paidAt",
+   "fileId"
+  ],
+  "props": [
+   "planId",
+   "planVersion",
+   "channel",
+   "reference",
+   "amount",
+   "paidAt",
+   "fileId"
+  ],
+  "additional": false
+ },
+ "Resubmit": {
+  "required": [
+   "version",
+   "proof"
+  ],
+  "props": [
+   "version",
+   "proof"
+  ],
+  "additional": false
+ },
+ "RequestRow": {
+  "required": [
+   "id",
+   "code",
+   "planName",
+   "amount",
+   "status",
+   "submittedAt",
+   "version"
+  ],
+  "props": [
+   "id",
+   "code",
+   "planName",
+   "amount",
+   "status",
+   "submittedAt",
+   "version",
+   "reason"
+  ],
+  "additional": false
+ },
+ "TicketInput": {
+  "required": [
+   "subject",
+   "text"
+  ],
+  "props": [
+   "subject",
+   "text"
+  ],
+  "additional": false
+ },
+ "Ticket": {
+  "required": [
+   "id",
+   "code",
+   "subject",
+   "status",
+   "version",
+   "createdAt"
+  ],
+  "props": [
+   "id",
+   "code",
+   "subject",
+   "status",
+   "version",
+   "createdAt"
+  ],
+  "additional": false
+ },
+ "MessageInput": {
+  "required": [
+   "text"
+  ],
+  "props": [
+   "text"
+  ],
+  "additional": false
+ },
+ "Message": {
+  "required": [
+   "id",
+   "at",
+   "author",
+   "text"
+  ],
+  "props": [
+   "id",
+   "at",
+   "author",
+   "text"
+  ],
+  "additional": false
+ },
+ "FeedbackInput": {
+  "required": [
+   "title",
+   "description"
+  ],
+  "props": [
+   "title",
+   "description"
+  ],
+  "additional": false
+ },
+ "Feedback": {
+  "required": [
+   "id",
+   "title",
+   "status"
+  ],
+  "props": [
+   "id",
+   "title",
+   "status"
+  ],
+  "additional": false
+ },
+ "AdminLogin": {
+  "required": [
+   "email",
+   "password"
+  ],
+  "props": [
+   "email",
+   "password"
+  ],
+  "additional": false
+ },
+ "Challenge": {
+  "required": [
+   "challengeId",
+   "expiresAt",
+   "maskedDestination"
+  ],
+  "props": [
+   "challengeId",
+   "expiresAt",
+   "maskedDestination"
+  ],
+  "additional": false
+ },
+ "Verify": {
+  "required": [
+   "challengeId",
+   "code"
+  ],
+  "props": [
+   "challengeId",
+   "code"
+  ],
+  "additional": false
+ },
+ "OperatorSession": {
+  "required": [
+   "accessToken",
+   "expiresAt",
+   "operatorId",
+   "role",
+   "permissions"
+  ],
+  "props": [
+   "accessToken",
+   "expiresAt",
+   "operatorId",
+   "role",
+   "permissions"
+  ],
+  "additional": false
+ },
+ "Overview": {
+  "required": [
+   "activePaid",
+   "trials",
+   "pending",
+   "expiring",
+   "openTickets",
+   "queue"
+  ],
+  "props": [
+   "activePaid",
+   "trials",
+   "pending",
+   "expiring",
+   "openTickets",
+   "queue"
+  ],
+  "additional": false
+ },
+ "Org": {
+  "required": [
+   "id",
+   "code",
+   "name",
+   "industrySlug",
+   "ownerMasked",
+   "status",
+   "version"
+  ],
+  "props": [
+   "id",
+   "code",
+   "name",
+   "industrySlug",
+   "ownerMasked",
+   "status",
+   "version",
+   "subscription"
+  ],
+  "additional": false
+ },
+ "MembershipInfo": {
+  "required": [
+   "id",
+   "tenantId",
+   "businessName",
+   "role",
+   "active",
+   "version"
+  ],
+  "props": [
+   "id",
+   "tenantId",
+   "businessName",
+   "role",
+   "active",
+   "version"
+  ],
+  "additional": false
+ },
+ "UserSummary": {
+  "required": [
+   "id",
+   "code",
+   "maskedContact",
+   "active",
+   "memberships"
+  ],
+  "props": [
+   "id",
+   "code",
+   "maskedContact",
+   "lastLogin",
+   "active",
+   "memberships"
+  ],
+  "additional": false
+ },
+ "Extend": {
+  "required": [
+   "version",
+   "end",
+   "reason"
+  ],
+  "props": [
+   "version",
+   "end",
+   "reason"
+  ],
+  "additional": false
+ },
+ "ReviewRow": {
+  "required": [
+   "request",
+   "tenantId",
+   "businessName",
+   "channel",
+   "duplicate"
+  ],
+  "props": [
+   "request",
+   "tenantId",
+   "businessName",
+   "channel",
+   "reviewerId",
+   "duplicate"
+  ],
+  "additional": false
+ },
+ "Review": {
+  "required": [
+   "row",
+   "maskedReference",
+   "paidAt",
+   "expected",
+   "matched",
+   "internalNotes"
+  ],
+  "props": [
+   "row",
+   "maskedReference",
+   "paidAt",
+   "expected",
+   "matched",
+   "start",
+   "end",
+   "internalNotes",
+   "matchReference"
+  ],
+  "additional": false
+ },
+ "Match": {
+  "required": [
+   "version",
+   "receivingEntryRef",
+   "amount",
+   "receivedAt"
+  ],
+  "props": [
+   "version",
+   "receivingEntryRef",
+   "amount",
+   "receivedAt"
+  ],
+  "additional": false
+ },
+ "Decision": {
+  "required": [
+   "version",
+   "customerReason"
+  ],
+  "props": [
+   "version",
+   "customerReason",
+   "internalNote"
+  ],
+  "additional": false
+ },
+ "Approve": {
+  "required": [
+   "version",
+   "expectedStart",
+   "expectedEnd"
+  ],
+  "props": [
+   "version",
+   "expectedStart",
+   "expectedEnd"
+  ],
+  "additional": false
+ },
+ "Approved": {
+  "required": [
+   "request",
+   "subscription",
+   "auditId"
+  ],
+  "props": [
+   "request",
+   "subscription",
+   "auditId"
+  ],
+  "additional": false
+ },
+ "PlanDraft": {
+  "required": [
+   "name",
+   "monthlyPrice",
+   "seats",
+   "features",
+   "description"
+  ],
+  "props": [
+   "name",
+   "monthlyPrice",
+   "seats",
+   "features",
+   "description"
+  ],
+  "additional": false
+ },
+ "PlanAdmin": {
+  "required": [
+   "plan",
+   "state",
+   "affectedCount"
+  ],
+  "props": [
+   "plan",
+   "state",
+   "affectedCount"
+  ],
+  "additional": false
+ },
+ "PlanEdit": {
+  "required": [
+   "version",
+   "draft"
+  ],
+  "props": [
+   "version",
+   "draft"
+  ],
+  "additional": false
+ },
+ "Publish": {
+  "required": [
+   "version",
+   "effectiveAt",
+   "audience",
+   "reason"
+  ],
+  "props": [
+   "version",
+   "effectiveAt",
+   "audience",
+   "reason"
+  ],
+  "additional": false
+ },
+ "Lead": {
+  "required": [
+   "id",
+   "source",
+   "maskedContact",
+   "consent",
+   "duplicate",
+   "status",
+   "version"
+  ],
+  "props": [
+   "id",
+   "source",
+   "industrySlug",
+   "maskedContact",
+   "consent",
+   "duplicate",
+   "status",
+   "assignedTo",
+   "followUpAt",
+   "version",
+   "note"
+  ],
+  "additional": false
+ },
+ "LeadUpdate": {
+  "required": [
+   "version",
+   "status",
+   "optOut"
+  ],
+  "props": [
+   "version",
+   "status",
+   "assignedTo",
+   "followUpAt",
+   "optOut",
+   "note"
+  ],
+  "additional": false
+ },
+ "IndustryInput": {
+  "required": [
+   "slug",
+   "name",
+   "summary",
+   "status",
+   "examples",
+   "units",
+   "widgets",
+   "features",
+   "fields"
+  ],
+  "props": [
+   "slug",
+   "name",
+   "summary",
+   "status",
+   "examples",
+   "units",
+   "widgets",
+   "features",
+   "fields"
+  ],
+  "additional": false
+ },
+ "Sector": {
+  "required": [
+   "industry",
+   "profile",
+   "trialCount",
+   "interestedCount",
+   "version",
+   "state"
+  ],
+  "props": [
+   "industry",
+   "profile",
+   "trialCount",
+   "interestedCount",
+   "version",
+   "state"
+  ],
+  "additional": false
+ },
+ "SectorEdit": {
+  "required": [
+   "version",
+   "changes"
+  ],
+  "props": [
+   "version",
+   "changes"
+  ],
+  "additional": false
+ },
+ "FeedbackGroup": {
+  "required": [
+   "id",
+   "title",
+   "distinctBusinesses",
+   "sectors",
+   "examples",
+   "status",
+   "version"
+  ],
+  "props": [
+   "id",
+   "title",
+   "distinctBusinesses",
+   "sectors",
+   "examples",
+   "status",
+   "version"
+  ],
+  "additional": false
+ },
+ "Merge": {
+  "required": [
+   "version",
+   "targetId",
+   "reason"
+  ],
+  "props": [
+   "version",
+   "targetId",
+   "reason"
+  ],
+  "additional": false
+ },
+ "FeedbackUpdate": {
+  "required": [
+   "version",
+   "status"
+  ],
+  "props": [
+   "version",
+   "status",
+   "publicDraft"
+  ],
+  "additional": false
+ },
+ "Case": {
+  "required": [
+   "ticket",
+   "tenantId",
+   "priority"
+  ],
+  "props": [
+   "ticket",
+   "tenantId",
+   "assigneeId",
+   "priority",
+   "paymentRequestId"
+  ],
+  "additional": false
+ },
+ "CaseUpdate": {
+  "required": [
+   "version",
+   "priority",
+   "status"
+  ],
+  "props": [
+   "version",
+   "assigneeId",
+   "priority",
+   "status"
+  ],
+  "additional": false
+ },
+ "StaffMessage": {
+  "required": [
+   "message",
+   "visibility"
+  ],
+  "props": [
+   "message",
+   "visibility"
+  ],
+  "additional": false
+ },
+ "StaffPost": {
+  "required": [
+   "text",
+   "visibility"
+  ],
+  "props": [
+   "text",
+   "visibility"
+  ],
+  "additional": false
+ },
+ "Metric": {
+  "required": [
+   "label",
+   "value"
+  ],
+  "props": [
+   "label",
+   "value"
+  ],
+  "additional": false
+ },
+ "Trend": {
+  "required": [
+   "date",
+   "collections",
+   "refunds"
+  ],
+  "props": [
+   "date",
+   "collections",
+   "refunds"
+  ],
+  "additional": false
+ },
+ "Analytics": {
+  "required": [
+   "collections",
+   "refunds",
+   "net",
+   "mrr",
+   "startedTrials",
+   "paidTrials",
+   "conversion",
+   "renewals",
+   "cancellations",
+   "series",
+   "byIndustry"
+  ],
+  "props": [
+   "collections",
+   "refunds",
+   "net",
+   "mrr",
+   "startedTrials",
+   "paidTrials",
+   "conversion",
+   "renewals",
+   "cancellations",
+   "series",
+   "byIndustry"
+  ],
+  "additional": false
+ },
+ "FlagDraft": {
+  "required": [
+   "key",
+   "enabled",
+   "audience",
+   "targetId"
+  ],
+  "props": [
+   "key",
+   "enabled",
+   "audience",
+   "targetId"
+  ],
+  "additional": false
+ },
+ "Flag": {
+  "required": [
+   "id",
+   "version",
+   "draft",
+   "eligible",
+   "state"
+  ],
+  "props": [
+   "id",
+   "version",
+   "draft",
+   "eligible",
+   "state"
+  ],
+  "additional": false
+ },
+ "Operator": {
+  "required": [
+   "id",
+   "name",
+   "role",
+   "state",
+   "version"
+  ],
+  "props": [
+   "id",
+   "name",
+   "role",
+   "state",
+   "lastAccess",
+   "version"
+  ],
+  "additional": false
+ },
+ "OperatorInvite": {
+  "required": [
+   "email",
+   "role"
+  ],
+  "props": [
+   "email",
+   "role"
+  ],
+  "additional": false
+ },
+ "OperatorUpdate": {
+  "required": [
+   "version",
+   "role",
+   "reason"
+  ],
+  "props": [
+   "version",
+   "role",
+   "reason"
+  ],
+  "additional": false
+ },
+ "PermissionGroup": {
+  "required": [
+   "role",
+   "grants"
+  ],
+  "props": [
+   "role",
+   "grants"
+  ],
+  "additional": false
+ },
+ "AuditDetail": {
+  "required": [
+   "event",
+   "beforeRedacted",
+   "afterRedacted"
+  ],
+  "props": [
+   "event",
+   "beforeRedacted",
+   "afterRedacted"
+  ],
+  "additional": false
+ },
+ "Settings": {
+  "required": [
+   "title",
+   "supportContact",
+   "faq",
+   "paymentInstructions",
+   "audience"
+  ],
+  "props": [
+   "title",
+   "supportContact",
+   "faq",
+   "paymentInstructions",
+   "announcement",
+   "audience",
+   "start",
+   "end"
+  ],
+  "additional": false
+ },
+ "Config": {
+  "required": [
+   "version",
+   "settings",
+   "status"
+  ],
+  "props": [
+   "version",
+   "settings",
+   "status"
+  ],
+  "additional": false
+ },
+ "ConfigEdit": {
+  "required": [
+   "version",
+   "settings"
+  ],
+  "props": [
+   "version",
+   "settings"
+  ],
+  "additional": false
+ },
+ "Service": {
+  "required": [
+   "name",
+   "state"
+  ],
+  "props": [
+   "name",
+   "state",
+   "checkedAt"
+  ],
+  "additional": false
+ },
+ "Health": {
+  "required": [
+   "services",
+   "measuredAt",
+   "queueSize",
+   "failedCount"
+  ],
+  "props": [
+   "services",
+   "measuredAt",
+   "lastBackup",
+   "lastRestoreTest",
+   "queueSize",
+   "failedCount"
+  ],
+  "additional": false
+ },
+ "JobInfo": {
+  "required": [
+   "id",
+   "kind",
+   "state",
+   "retryable",
+   "version"
+  ],
+  "props": [
+   "id",
+   "kind",
+   "state",
+   "retryable",
+   "errorRef",
+   "version"
+  ],
+  "additional": false
+ },
+ "OperatorRole": {
+  "required": [],
+  "props": [],
+  "additional": null
+ },
+ "InfoPayment": {
+  "required": [
+   "instructions"
+  ],
+  "props": [
+   "instructions"
+  ],
+  "additional": false
+ },
+ "ConfigPublish": {
+  "required": [
+   "version",
+   "reason",
+   "verificationToken"
+  ],
+  "props": [
+   "version",
+   "reason",
+   "verificationToken"
+  ],
+  "additional": false
+ },
+ "StepUp": {
+  "required": [
+   "verificationToken",
+   "expiresAt"
+  ],
+  "props": [
+   "verificationToken",
+   "expiresAt"
+  ],
+  "additional": false
+ },
+ "OperatorAccept": {
+  "required": [
+   "token",
+   "name",
+   "password"
+  ],
+  "props": [
+   "token",
+   "name",
+   "password"
+  ],
+  "additional": false
+ },
+ "ReviewAssignment": {
+  "required": [
+   "version",
+   "reviewerId"
+  ],
+  "props": [
+   "version",
+   "reviewerId"
+  ],
+  "additional": false
+ },
+ "BusinessMember": {
+  "required": [
+   "membership",
+   "userId",
+   "contactMasked"
+  ],
+  "props": [
+   "membership",
+   "userId",
+   "contactMasked"
+  ],
+  "additional": false
+ },
+ "PasswordChange": {
+  "required": [
+   "currentPassword",
+   "newPassword"
+  ],
+  "props": [
+   "currentPassword",
+   "newPassword"
+  ],
+  "additional": false
+ },
+ "Session": {
+  "required": [
+   "id",
+   "device",
+   "lastSeenAt",
+   "current"
+  ],
+  "props": [
+   "id",
+   "device",
+   "lastSeenAt",
+   "current"
+  ],
+  "additional": false
+ },
+ "Rollout": {
+  "required": [
+   "version",
+   "changes"
+  ],
+  "props": [
+   "version",
+   "changes"
+  ],
+  "additional": false
+ },
+ "PaidRefund": {
+  "required": [
+   "version",
+   "amount",
+   "reference",
+   "reason"
+  ],
+  "props": [
+   "version",
+   "amount",
+   "reference",
+   "reason"
+  ],
+  "additional": false
+ },
+ "FinanceRefund": {
+  "required": [
+   "id",
+   "amount",
+   "at"
+  ],
+  "props": [
+   "id",
+   "amount",
+   "at"
+  ],
+  "additional": false
+ },
+ "Currency": {
+  "required": [],
+  "props": [],
+  "additional": null
+ },
+ "Statement": {
+  "required": [
+   "side",
+   "opening",
+   "closing",
+   "entries"
+  ],
+  "props": [
+   "side",
+   "opening",
+   "closing",
+   "entries"
+  ],
+  "additional": false
+ },
+ "MerchantRequest": {
+  "required": [
+   "request",
+   "planId",
+   "reference",
+   "channel",
+   "paidAt"
+  ],
+  "props": [
+   "request",
+   "planId",
+   "reference",
+   "channel",
+   "paidAt"
+  ],
+  "additional": false
+ },
+ "Demo": {
+  "required": [
+   "product",
+   "purchase",
+   "sale"
+  ],
+  "props": [
+   "product",
+   "purchase",
+   "sale"
+  ],
+  "additional": false
+ },
+ "Contact": {
+  "required": [
+   "contact",
+   "consent"
+  ],
+  "props": [
+   "contact",
+   "consent"
+  ],
+  "additional": false
+ }
+}

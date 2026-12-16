@@ -1,0 +1,3187 @@
+[
+ {
+  "operationId": "getProducts",
+  "method": "GET",
+  "path": "/products",
+  "phase": "P0",
+  "scope": "tenant",
+  "permission": "products.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Product",
+  "array": true,
+  "summary": "قائمة الأصناف بالرصيد",
+  "params": [
+   "search",
+   "archived",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postProducts",
+  "method": "POST",
+  "path": "/products",
+  "phase": "P0",
+  "scope": "tenant",
+  "permission": "products.write",
+  "idempotency": true,
+  "request": "ProductCreate",
+  "response": "Product",
+  "array": false,
+  "summary": "إنشاء صنف بوحدة واحدة",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postPurchases",
+  "method": "POST",
+  "path": "/purchases",
+  "phase": "P0",
+  "scope": "tenant",
+  "permission": "purchase.post",
+  "idempotency": true,
+  "request": "QuickPurchase",
+  "response": "PurchaseResult",
+  "array": false,
+  "summary": "استلام نقدي سريع لصنف واحد",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postSales",
+  "method": "POST",
+  "path": "/sales",
+  "phase": "P0",
+  "scope": "tenant",
+  "permission": "sales.confirm",
+  "idempotency": true,
+  "request": "QuickSale",
+  "response": "SaleResult",
+  "array": false,
+  "summary": "بيع نقدي سريع لصنف واحد",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminAudit",
+  "method": "GET",
+  "path": "/admin/audit",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "audit.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Audit",
+  "array": true,
+  "summary": "السجل للقراءة فقط",
+  "params": [
+   "tenantId",
+   "operatorId",
+   "from",
+   "to",
+   "action",
+   "reference",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminAuditId",
+  "method": "GET",
+  "path": "/admin/audit/{id}",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "audit.read",
+  "idempotency": false,
+  "request": null,
+  "response": "AuditDetail",
+  "array": false,
+  "summary": "فرق التغيير المحجوب",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminAuthAccept",
+  "method": "POST",
+  "path": "/admin/auth/accept",
+  "phase": "P1",
+  "scope": "public",
+  "permission": "public",
+  "idempotency": false,
+  "request": "OperatorAccept",
+  "response": "Challenge",
+  "array": false,
+  "summary": "تفعيل دعوة مشغّل",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminAuthLogin",
+  "method": "POST",
+  "path": "/admin/auth/login",
+  "phase": "P1",
+  "scope": "public",
+  "permission": "public",
+  "idempotency": false,
+  "request": "AdminLogin",
+  "response": "Challenge",
+  "array": false,
+  "summary": "دخول المشغّل",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminAuthLogout",
+  "method": "POST",
+  "path": "/admin/auth/logout",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "refresh",
+  "idempotency": false,
+  "request": null,
+  "response": "Ok",
+  "array": false,
+  "summary": "إنهاء جلسة مشغّل",
+  "params": [
+   "X-CSRF-Token"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminAuthRecovery",
+  "method": "POST",
+  "path": "/admin/auth/recovery",
+  "phase": "P1",
+  "scope": "public",
+  "permission": "public",
+  "idempotency": false,
+  "request": "Recovery",
+  "response": "Ok",
+  "array": false,
+  "summary": "استعادة حساب إداري",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminAuthRefresh",
+  "method": "POST",
+  "path": "/admin/auth/refresh",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "refresh",
+  "idempotency": false,
+  "request": null,
+  "response": "OperatorSession",
+  "array": false,
+  "summary": "تجديد جلسة مشغّل",
+  "params": [
+   "X-CSRF-Token"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminAuthReset",
+  "method": "POST",
+  "path": "/admin/auth/reset",
+  "phase": "P1",
+  "scope": "public",
+  "permission": "public",
+  "idempotency": false,
+  "request": "Reset",
+  "response": "Ok",
+  "array": false,
+  "summary": "إعادة تعيين مع بقاء التحقق الثاني",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminAuthStepUp",
+  "method": "POST",
+  "path": "/admin/auth/step-up",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "operator.self",
+  "idempotency": false,
+  "request": null,
+  "response": "Challenge",
+  "array": false,
+  "summary": "بدء إعادة تحقق",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminAuthStepUpVerify",
+  "method": "POST",
+  "path": "/admin/auth/step-up/verify",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "operator.self",
+  "idempotency": false,
+  "request": "Verify",
+  "response": "StepUp",
+  "array": false,
+  "summary": "إثبات حديث لنشر الإعدادات",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminAuthVerify",
+  "method": "POST",
+  "path": "/admin/auth/verify",
+  "phase": "P1",
+  "scope": "public",
+  "permission": "public",
+  "idempotency": false,
+  "request": "Verify",
+  "response": "OperatorSession",
+  "array": false,
+  "summary": "التحقق الثاني",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminBusinesses",
+  "method": "GET",
+  "path": "/admin/businesses",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "org.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Org",
+  "array": true,
+  "summary": "البحث في الأنشطة",
+  "params": [
+   "search",
+   "industrySlug",
+   "planId",
+   "status",
+   "subscriptionState",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminBusinessesId",
+  "method": "GET",
+  "path": "/admin/businesses/{id}",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "org.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Org",
+  "array": false,
+  "summary": "ملف النشاط",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminBusinessesIdMembers",
+  "method": "GET",
+  "path": "/admin/businesses/{id}/members",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "org.read",
+  "idempotency": false,
+  "request": null,
+  "response": "BusinessMember",
+  "array": true,
+  "summary": "العضويات المحجوبة جزئيًا",
+  "params": [
+   "id",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminBusinessesIdRestore",
+  "method": "POST",
+  "path": "/admin/businesses/{id}/restore",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "org.manage",
+  "idempotency": true,
+  "request": "Change",
+  "response": "Org",
+  "array": false,
+  "summary": "استعادة الوصول",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminBusinessesIdSuspend",
+  "method": "POST",
+  "path": "/admin/businesses/{id}/suspend",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "org.manage",
+  "idempotency": true,
+  "request": "Change",
+  "response": "Org",
+  "array": false,
+  "summary": "تعليق الوصول",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminHealth",
+  "method": "GET",
+  "path": "/admin/health",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "health.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Health",
+  "array": false,
+  "summary": "حالة التشغيل والنسخ والاسترجاع",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminIndustries",
+  "method": "GET",
+  "path": "/admin/industries",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "industry.manage",
+  "idempotency": false,
+  "request": null,
+  "response": "Sector",
+  "array": true,
+  "summary": "اهتمام كل قطاع",
+  "params": [
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminIndustries",
+  "method": "POST",
+  "path": "/admin/industries",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "industry.manage",
+  "idempotency": true,
+  "request": "IndustryInput",
+  "response": "Sector",
+  "array": false,
+  "summary": "قطاع تجريبي",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "putAdminIndustriesId",
+  "method": "PUT",
+  "path": "/admin/industries/{id}",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "industry.manage",
+  "idempotency": true,
+  "request": "SectorEdit",
+  "response": "Sector",
+  "array": false,
+  "summary": "تحديث قوالب القطاع وإتاحته",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminIndustriesIdPublish",
+  "method": "POST",
+  "path": "/admin/industries/{id}/publish",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "industry.manage",
+  "idempotency": true,
+  "request": "Change",
+  "response": "Sector",
+  "array": false,
+  "summary": "نشر نسخة القطاع بعد معاينتها",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminJobs",
+  "method": "GET",
+  "path": "/admin/jobs",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "health.read",
+  "idempotency": false,
+  "request": null,
+  "response": "JobInfo",
+  "array": true,
+  "summary": "مهام منزوعة البيانات",
+  "params": [
+   "state",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminJobsId",
+  "method": "GET",
+  "path": "/admin/jobs/{id}",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "health.read",
+  "idempotency": false,
+  "request": null,
+  "response": "JobInfo",
+  "array": false,
+  "summary": "أهلية إعادة المحاولة",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminJobsIdRetry",
+  "method": "POST",
+  "path": "/admin/jobs/{id}/retry",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "health.retry",
+  "idempotency": true,
+  "request": "Change",
+  "response": "JobInfo",
+  "array": false,
+  "summary": "إعادة محاولة مهمة آمنة",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminLeads",
+  "method": "GET",
+  "path": "/admin/leads",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "lead.manage",
+  "idempotency": false,
+  "request": null,
+  "response": "Lead",
+  "array": true,
+  "summary": "الاهتمام والمتابعات",
+  "params": [
+   "status",
+   "source",
+   "industrySlug",
+   "assignedTo",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "patchAdminLeadsId",
+  "method": "PATCH",
+  "path": "/admin/leads/{id}",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "lead.manage",
+  "idempotency": true,
+  "request": "LeadUpdate",
+  "response": "Lead",
+  "array": false,
+  "summary": "تعيين أو متابعة أو انسحاب",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminLeadsIdContact",
+  "method": "GET",
+  "path": "/admin/leads/{id}/contact",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "lead.contact",
+  "idempotency": false,
+  "request": null,
+  "response": "Contact",
+  "array": false,
+  "summary": "جهة اتصال بعد فحص الموافقة",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminMembershipsIdRevoke",
+  "method": "POST",
+  "path": "/admin/memberships/{id}/revoke",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "user.manage",
+  "idempotency": true,
+  "request": "Change",
+  "response": "MembershipInfo",
+  "array": false,
+  "summary": "سحب عضوية واحدة",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminOverview",
+  "method": "GET",
+  "path": "/admin/overview",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "overview.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Overview",
+  "array": false,
+  "summary": "ملخص المنصة وطابور القرارات",
+  "params": [
+   "from",
+   "to"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminPayments",
+  "method": "GET",
+  "path": "/admin/payments",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "review.read",
+  "idempotency": false,
+  "request": null,
+  "response": "ReviewRow",
+  "array": true,
+  "summary": "طابور التحويلات",
+  "params": [
+   "status",
+   "tenantId",
+   "channel",
+   "reviewerId",
+   "order",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminPaymentsId",
+  "method": "GET",
+  "path": "/admin/payments/{id}",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "review.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Review",
+  "array": false,
+  "summary": "تفاصيل المراجعة",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminPaymentsIdApprove",
+  "method": "POST",
+  "path": "/admin/payments/{id}/approve",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "review.decide",
+  "idempotency": true,
+  "request": "Approve",
+  "response": "Approved",
+  "array": false,
+  "summary": "تفعيل بعد المطابقة",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminPaymentsIdAssign",
+  "method": "POST",
+  "path": "/admin/payments/{id}/assign",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "review.decide",
+  "idempotency": true,
+  "request": "ReviewAssignment",
+  "response": "Review",
+  "array": false,
+  "summary": "تعيين مراجع",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminPaymentsIdMatch",
+  "method": "POST",
+  "path": "/admin/payments/{id}/match",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "review.decide",
+  "idempotency": true,
+  "request": "Match",
+  "response": "Review",
+  "array": false,
+  "summary": "مطابقة قيد الاستلام وحساب الفترة",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminPaymentsIdProof",
+  "method": "GET",
+  "path": "/admin/payments/{id}/proof",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "review.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Link",
+  "array": false,
+  "summary": "عرض آمن لإثبات محجوب",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminPaymentsIdReject",
+  "method": "POST",
+  "path": "/admin/payments/{id}/reject",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "review.decide",
+  "idempotency": true,
+  "request": "Decision",
+  "response": "Review",
+  "array": false,
+  "summary": "رفض مبرر",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminPaymentsIdRequestCorrection",
+  "method": "POST",
+  "path": "/admin/payments/{id}/request-correction",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "review.decide",
+  "idempotency": true,
+  "request": "Decision",
+  "response": "Review",
+  "array": false,
+  "summary": "طلب تصحيح",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminPlans",
+  "method": "GET",
+  "path": "/admin/plans",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "plan.manage",
+  "idempotency": false,
+  "request": null,
+  "response": "PlanAdmin",
+  "array": true,
+  "summary": "الباقات ومسوداتها",
+  "params": [
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminPlans",
+  "method": "POST",
+  "path": "/admin/plans",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "plan.manage",
+  "idempotency": true,
+  "request": "PlanDraft",
+  "response": "PlanAdmin",
+  "array": false,
+  "summary": "مسودة باقة",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "putAdminPlansId",
+  "method": "PUT",
+  "path": "/admin/plans/{id}",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "plan.manage",
+  "idempotency": true,
+  "request": "PlanEdit",
+  "response": "PlanAdmin",
+  "array": false,
+  "summary": "تعديل مسودة",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminPlansIdArchive",
+  "method": "POST",
+  "path": "/admin/plans/{id}/archive",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "plan.manage",
+  "idempotency": true,
+  "request": "Change",
+  "response": "PlanAdmin",
+  "array": false,
+  "summary": "إيقاف البيع الجديد",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminPlansIdNewVersion",
+  "method": "POST",
+  "path": "/admin/plans/{id}/new-version",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "plan.manage",
+  "idempotency": true,
+  "request": "PlanEdit",
+  "response": "PlanAdmin",
+  "array": false,
+  "summary": "نسخة جديدة لسعر منشور",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminPlansIdPublish",
+  "method": "POST",
+  "path": "/admin/plans/{id}/publish",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "plan.manage",
+  "idempotency": true,
+  "request": "Publish",
+  "response": "PlanAdmin",
+  "array": false,
+  "summary": "نشر سياسة السعر",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminSettings",
+  "method": "GET",
+  "path": "/admin/settings",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "settings.manage",
+  "idempotency": false,
+  "request": null,
+  "response": "Config",
+  "array": false,
+  "summary": "الإعدادات ومسودة النشر",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "putAdminSettingsDraft",
+  "method": "PUT",
+  "path": "/admin/settings/draft",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "settings.manage",
+  "idempotency": true,
+  "request": "ConfigEdit",
+  "response": "Config",
+  "array": false,
+  "summary": "حفظ مسودة",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminSettingsPublish",
+  "method": "POST",
+  "path": "/admin/settings/publish",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "settings.manage",
+  "idempotency": true,
+  "request": "ConfigPublish",
+  "response": "Config",
+  "array": false,
+  "summary": "نشر بعد تحقق حديث",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminSubscriptions",
+  "method": "GET",
+  "path": "/admin/subscriptions",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "subscription.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Subscription",
+  "array": true,
+  "summary": "الاشتراكات والتجديد",
+  "params": [
+   "tenantId",
+   "state",
+   "planId",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminSubscriptionsIdExtendTrial",
+  "method": "POST",
+  "path": "/admin/subscriptions/{id}/extend-trial",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "subscription.manage",
+  "idempotency": true,
+  "request": "Extend",
+  "response": "Subscription",
+  "array": false,
+  "summary": "تمديد التجربة بسبب وتاريخ",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminTeam",
+  "method": "GET",
+  "path": "/admin/team",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "operator.manage",
+  "idempotency": false,
+  "request": null,
+  "response": "Operator",
+  "array": true,
+  "summary": "فريق الإدارة",
+  "params": [
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminTeamInvitations",
+  "method": "POST",
+  "path": "/admin/team/invitations",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "operator.manage",
+  "idempotency": true,
+  "request": "OperatorInvite",
+  "response": "Operator",
+  "array": false,
+  "summary": "دعوة مشغّل",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminTeamPermissions",
+  "method": "GET",
+  "path": "/admin/team/permissions",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "operator.manage",
+  "idempotency": false,
+  "request": null,
+  "response": "PermissionGroup",
+  "array": true,
+  "summary": "صلاحيات الأدوار",
+  "params": [
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "patchAdminTeamId",
+  "method": "PATCH",
+  "path": "/admin/team/{id}",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "operator.manage",
+  "idempotency": true,
+  "request": "OperatorUpdate",
+  "response": "Operator",
+  "array": false,
+  "summary": "تغيير الدور",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminTeamIdRevoke",
+  "method": "POST",
+  "path": "/admin/team/{id}/revoke",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "operator.manage",
+  "idempotency": true,
+  "request": "Change",
+  "response": "Operator",
+  "array": false,
+  "summary": "سحب وصول أو إلغاء دعوة",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminTickets",
+  "method": "GET",
+  "path": "/admin/tickets",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "support.use",
+  "idempotency": false,
+  "request": null,
+  "response": "Case",
+  "array": true,
+  "summary": "صندوق الدعم",
+  "params": [
+   "tenantId",
+   "status",
+   "priority",
+   "assigneeId",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminTicketsId",
+  "method": "GET",
+  "path": "/admin/tickets/{id}",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "support.use",
+  "idempotency": false,
+  "request": null,
+  "response": "Case",
+  "array": false,
+  "summary": "التذكرة",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "patchAdminTicketsId",
+  "method": "PATCH",
+  "path": "/admin/tickets/{id}",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "support.use",
+  "idempotency": true,
+  "request": "CaseUpdate",
+  "response": "Case",
+  "array": false,
+  "summary": "تعيين وتعديل أولوية أو إعادة فتح",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminTicketsIdMessages",
+  "method": "GET",
+  "path": "/admin/tickets/{id}/messages",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "support.use",
+  "idempotency": false,
+  "request": null,
+  "response": "StaffMessage",
+  "array": true,
+  "summary": "رسائل وملاحظات الفريق",
+  "params": [
+   "id",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminTicketsIdMessages",
+  "method": "POST",
+  "path": "/admin/tickets/{id}/messages",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "support.use",
+  "idempotency": true,
+  "request": "StaffPost",
+  "response": "StaffMessage",
+  "array": false,
+  "summary": "رد للعميل أو ملاحظة داخلية",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminUsers",
+  "method": "GET",
+  "path": "/admin/users",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "user.read",
+  "idempotency": false,
+  "request": null,
+  "response": "UserSummary",
+  "array": true,
+  "summary": "دليل المستخدمين",
+  "params": [
+   "search",
+   "active",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminUsersId",
+  "method": "GET",
+  "path": "/admin/users/{id}",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "user.read",
+  "idempotency": false,
+  "request": null,
+  "response": "UserSummary",
+  "array": false,
+  "summary": "العضويات حسب النشاط",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminUsersIdRevokeSessions",
+  "method": "POST",
+  "path": "/admin/users/{id}/revoke-sessions",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "user.manage",
+  "idempotency": true,
+  "request": "Reason",
+  "response": "Ok",
+  "array": false,
+  "summary": "إنهاء جلسات الشخص",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAudit",
+  "method": "GET",
+  "path": "/audit",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "team.manage",
+  "idempotency": false,
+  "request": null,
+  "response": "Audit",
+  "array": true,
+  "summary": "سجل النشاط",
+  "params": [
+   "from",
+   "to",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAuthForgotPassword",
+  "method": "POST",
+  "path": "/auth/forgot-password",
+  "phase": "P1",
+  "scope": "public",
+  "permission": "public",
+  "idempotency": false,
+  "request": "Recovery",
+  "response": "Ok",
+  "array": false,
+  "summary": "طلب استعادة برد موحد",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "postAuthLogin",
+  "method": "POST",
+  "path": "/auth/login",
+  "phase": "P1",
+  "scope": "public",
+  "permission": "public",
+  "idempotency": false,
+  "request": "Credentials",
+  "response": "AuthResult",
+  "array": false,
+  "summary": "دخول المستخدم",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "postAuthLogout",
+  "method": "POST",
+  "path": "/auth/logout",
+  "phase": "P1",
+  "scope": "user",
+  "permission": "refresh",
+  "idempotency": false,
+  "request": null,
+  "response": "Ok",
+  "array": false,
+  "summary": "إنهاء الجلسة",
+  "params": [
+   "X-CSRF-Token"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAuthRefresh",
+  "method": "POST",
+  "path": "/auth/refresh",
+  "phase": "P1",
+  "scope": "user",
+  "permission": "refresh",
+  "idempotency": false,
+  "request": null,
+  "response": "AuthResult",
+  "array": false,
+  "summary": "تجديد وتدوير الجلسة",
+  "params": [
+   "X-CSRF-Token"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAuthRegister",
+  "method": "POST",
+  "path": "/auth/register",
+  "phase": "P1",
+  "scope": "public",
+  "permission": "public",
+  "idempotency": true,
+  "request": "Registration",
+  "response": "AuthResult",
+  "array": false,
+  "summary": "تسجيل مالك",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAuthResetPassword",
+  "method": "POST",
+  "path": "/auth/reset-password",
+  "phase": "P1",
+  "scope": "public",
+  "permission": "public",
+  "idempotency": false,
+  "request": "Reset",
+  "response": "Ok",
+  "array": false,
+  "summary": "تعيين كلمة سر وإبطال الجلسات القديمة",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "postAuthSwitchTenant",
+  "method": "POST",
+  "path": "/auth/switch-tenant",
+  "phase": "P1",
+  "scope": "user",
+  "permission": "session",
+  "idempotency": false,
+  "request": "Choice",
+  "response": "AuthResult",
+  "array": false,
+  "summary": "التحقق من العضوية وإصدار توكن للنشاط",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "getBillingInstructions",
+  "method": "GET",
+  "path": "/billing/instructions",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "billing.manage",
+  "idempotency": false,
+  "request": null,
+  "response": "InfoPayment",
+  "array": false,
+  "summary": "تعليمات التحويل المنشورة",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "getBillingRequests",
+  "method": "GET",
+  "path": "/billing/requests",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "billing.manage",
+  "idempotency": false,
+  "request": null,
+  "response": "RequestRow",
+  "array": true,
+  "summary": "حالة الطلبات",
+  "params": [
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postBillingRequests",
+  "method": "POST",
+  "path": "/billing/requests",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "billing.manage",
+  "idempotency": true,
+  "request": "Proof",
+  "response": "RequestRow",
+  "array": false,
+  "summary": "طلب تفعيل أو تجديد",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getBillingRequestsId",
+  "method": "GET",
+  "path": "/billing/requests/{id}",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "billing.manage",
+  "idempotency": false,
+  "request": null,
+  "response": "MerchantRequest",
+  "array": false,
+  "summary": "تفاصيل التحويل الخاص بالنشاط",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postBillingRequestsIdResubmit",
+  "method": "POST",
+  "path": "/billing/requests/{id}/resubmit",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "billing.manage",
+  "idempotency": true,
+  "request": "Resubmit",
+  "response": "RequestRow",
+  "array": false,
+  "summary": "إعادة تقديم طلب تصحيح",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getBillingSubscription",
+  "method": "GET",
+  "path": "/billing/subscription",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "billing.manage",
+  "idempotency": false,
+  "request": null,
+  "response": "Subscription",
+  "array": false,
+  "summary": "الباقة والفترة",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "postBusinesses",
+  "method": "POST",
+  "path": "/businesses",
+  "phase": "P1",
+  "scope": "user",
+  "permission": "session",
+  "idempotency": true,
+  "request": "CreateBusiness",
+  "response": "Business",
+  "array": false,
+  "summary": "إنشاء نشاط وتجربته",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getFeedback",
+  "method": "GET",
+  "path": "/feedback",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "help.use",
+  "idempotency": false,
+  "request": null,
+  "response": "Feedback",
+  "array": true,
+  "summary": "متابعة الطلبات",
+  "params": [
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postFeedback",
+  "method": "POST",
+  "path": "/feedback",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "help.use",
+  "idempotency": true,
+  "request": "FeedbackInput",
+  "response": "Feedback",
+  "array": false,
+  "summary": "طلب خاصية حسب القطاع",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postFilesUploads",
+  "method": "POST",
+  "path": "/files/uploads",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "files.use",
+  "idempotency": true,
+  "request": "FileInput",
+  "response": "Upload",
+  "array": false,
+  "summary": "حجز رابط رفع مؤقت",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getFilesId",
+  "method": "GET",
+  "path": "/files/{id}",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "files.use",
+  "idempotency": false,
+  "request": null,
+  "response": "FileStatus",
+  "array": false,
+  "summary": "حالة الملف وفحصه",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postFilesIdComplete",
+  "method": "POST",
+  "path": "/files/{id}/complete",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "files.use",
+  "idempotency": true,
+  "request": null,
+  "response": "FileStatus",
+  "array": false,
+  "summary": "إتمام الرفع وطلب الفحص",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getFilesIdDownload",
+  "method": "GET",
+  "path": "/files/{id}/download",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "files.use",
+  "idempotency": false,
+  "request": null,
+  "response": "Link",
+  "array": false,
+  "summary": "تنزيل بعد فحص الملكية والغرض",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postInventoryAdjustments",
+  "method": "POST",
+  "path": "/inventory/adjustments",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "inventory.adjust",
+  "idempotency": true,
+  "request": "Adjustment",
+  "response": "AdjustmentResult",
+  "array": false,
+  "summary": "افتتاحي أو جرد أو تالف مع سبب",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getInventoryBalances",
+  "method": "GET",
+  "path": "/inventory/balances",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "products.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Balance",
+  "array": true,
+  "summary": "الأرصدة",
+  "params": [
+   "productId",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getInventoryMovements",
+  "method": "GET",
+  "path": "/inventory/movements",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "products.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Movement",
+  "array": true,
+  "summary": "حركات المخزون",
+  "params": [
+   "productId",
+   "from",
+   "to",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postInvitations",
+  "method": "POST",
+  "path": "/invitations",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "team.manage",
+  "idempotency": true,
+  "request": "Invite",
+  "response": "Ref",
+  "array": false,
+  "summary": "دعوة موظف",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postInvitationsAccept",
+  "method": "POST",
+  "path": "/invitations/accept",
+  "phase": "P1",
+  "scope": "user",
+  "permission": "session",
+  "idempotency": true,
+  "request": "Accept",
+  "response": "Member",
+  "array": false,
+  "summary": "قبول الدعوة بعد التحقق",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postInvitationsIdRevoke",
+  "method": "POST",
+  "path": "/invitations/{id}/revoke",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "team.manage",
+  "idempotency": true,
+  "request": "Reason",
+  "response": "Ok",
+  "array": false,
+  "summary": "سحب دعوة",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getMe",
+  "method": "GET",
+  "path": "/me",
+  "phase": "P1",
+  "scope": "user",
+  "permission": "session",
+  "idempotency": false,
+  "request": null,
+  "response": "Identity",
+  "array": false,
+  "summary": "المستخدم وعضوياته",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "postMeChangePassword",
+  "method": "POST",
+  "path": "/me/change-password",
+  "phase": "P1",
+  "scope": "user",
+  "permission": "session",
+  "idempotency": false,
+  "request": "PasswordChange",
+  "response": "Ok",
+  "array": false,
+  "summary": "تغيير كلمة السر",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "getMeSessions",
+  "method": "GET",
+  "path": "/me/sessions",
+  "phase": "P1",
+  "scope": "user",
+  "permission": "session",
+  "idempotency": false,
+  "request": null,
+  "response": "Session",
+  "array": true,
+  "summary": "جلساتي",
+  "params": [
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postMeSessionsIdRevoke",
+  "method": "POST",
+  "path": "/me/sessions/{id}/revoke",
+  "phase": "P1",
+  "scope": "user",
+  "permission": "session",
+  "idempotency": false,
+  "request": null,
+  "response": "Ok",
+  "array": false,
+  "summary": "إنهاء جلسة",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getMembers",
+  "method": "GET",
+  "path": "/members",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "team.manage",
+  "idempotency": false,
+  "request": null,
+  "response": "Member",
+  "array": true,
+  "summary": "أعضاء النشاط",
+  "params": [
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "patchMembersId",
+  "method": "PATCH",
+  "path": "/members/{id}",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "team.manage",
+  "idempotency": true,
+  "request": "RoleChange",
+  "response": "Member",
+  "array": false,
+  "summary": "تغيير دور",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postMembersIdRevoke",
+  "method": "POST",
+  "path": "/members/{id}/revoke",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "team.manage",
+  "idempotency": true,
+  "request": "Change",
+  "response": "Member",
+  "array": false,
+  "summary": "إلغاء عضوية",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getNotifications",
+  "method": "GET",
+  "path": "/notifications",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "membership.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Notification",
+  "array": true,
+  "summary": "إشعاراتي",
+  "params": [
+   "unread",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postNotificationsIdRead",
+  "method": "POST",
+  "path": "/notifications/{id}/read",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "membership.read",
+  "idempotency": true,
+  "request": null,
+  "response": "Ok",
+  "array": false,
+  "summary": "تعليم كمقروء",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getProductCategories",
+  "method": "GET",
+  "path": "/product-categories",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "products.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Named",
+  "array": true,
+  "summary": "تصنيفات بضاعة النشاط",
+  "params": [
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postProductCategories",
+  "method": "POST",
+  "path": "/product-categories",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "products.write",
+  "idempotency": true,
+  "request": "Label",
+  "response": "Named",
+  "array": false,
+  "summary": "إضافة تصنيف",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getProductsId",
+  "method": "GET",
+  "path": "/products/{id}",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "products.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Product",
+  "array": false,
+  "summary": "بطاقة الصنف",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "patchProductsId",
+  "method": "PATCH",
+  "path": "/products/{id}",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "products.write",
+  "idempotency": true,
+  "request": "ProductUpdate",
+  "response": "Product",
+  "array": false,
+  "summary": "تعديل بيانات الصنف",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postProductsIdArchive",
+  "method": "POST",
+  "path": "/products/{id}/archive",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "products.write",
+  "idempotency": true,
+  "request": "Change",
+  "response": "Product",
+  "array": false,
+  "summary": "أرشفة بعد تصفير الرصيد",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getProductsIdUnits",
+  "method": "GET",
+  "path": "/products/{id}/units",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "products.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Unit",
+  "array": true,
+  "summary": "الوحدات",
+  "params": [
+   "id",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getPublicDemo",
+  "method": "GET",
+  "path": "/public/demo",
+  "phase": "P1",
+  "scope": "public",
+  "permission": "public",
+  "idempotency": false,
+  "request": null,
+  "response": "Demo",
+  "array": false,
+  "summary": "بيانات ثابتة لتجربة محلية معزولة",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "getPublicIndustries",
+  "method": "GET",
+  "path": "/public/industries",
+  "phase": "P1",
+  "scope": "public",
+  "permission": "public",
+  "idempotency": false,
+  "request": null,
+  "response": "Industry",
+  "array": true,
+  "summary": "القطاعات المتاحة والانتظار",
+  "params": [
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getPublicIndustriesSlug",
+  "method": "GET",
+  "path": "/public/industries/{slug}",
+  "phase": "P1",
+  "scope": "public",
+  "permission": "public",
+  "idempotency": false,
+  "request": null,
+  "response": "Industry",
+  "array": false,
+  "summary": "صفحة قطاع بأمثلته",
+  "params": [
+   "slug"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postPublicLeads",
+  "method": "POST",
+  "path": "/public/leads",
+  "phase": "P1",
+  "scope": "public",
+  "permission": "public",
+  "idempotency": true,
+  "request": "LeadInput",
+  "response": "Ref",
+  "array": false,
+  "summary": "تسجيل استفسار أو اهتمام بموافقة الزائر",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getPublicPlans",
+  "method": "GET",
+  "path": "/public/plans",
+  "phase": "P1",
+  "scope": "public",
+  "permission": "public",
+  "idempotency": false,
+  "request": null,
+  "response": "Plan",
+  "array": true,
+  "summary": "الباقات المنشورة",
+  "params": [
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getPublicSite",
+  "method": "GET",
+  "path": "/public/site",
+  "phase": "P1",
+  "scope": "public",
+  "permission": "public",
+  "idempotency": false,
+  "request": null,
+  "response": "PublicInfo",
+  "array": false,
+  "summary": "المحتوى العام والمساعدة",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "getPurchaseInvoicesId",
+  "method": "GET",
+  "path": "/purchase-invoices/{id}",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "purchase.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Invoice",
+  "array": false,
+  "summary": "تفاصيل فاتورة المشتريات",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postPurchaseInvoicesIdVoid",
+  "method": "POST",
+  "path": "/purchase-invoices/{id}/void",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "purchase.correct",
+  "idempotency": true,
+  "request": "Change",
+  "response": "Invoice",
+  "array": false,
+  "summary": "عكس فاتورة المشتريات",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postPurchaseReturns",
+  "method": "POST",
+  "path": "/purchase-returns",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "purchase.correct",
+  "idempotency": true,
+  "request": "ReturnInput",
+  "response": "Returned",
+  "array": false,
+  "summary": "تسجيل مرتجع المشتريات",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getPurchaseReturnsId",
+  "method": "GET",
+  "path": "/purchase-returns/{id}",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "purchase.correct",
+  "idempotency": false,
+  "request": null,
+  "response": "Returned",
+  "array": false,
+  "summary": "مرجع المرتجع",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getReportsDeadStock",
+  "method": "GET",
+  "path": "/reports/dead-stock",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "products.read",
+  "idempotency": false,
+  "request": null,
+  "response": "StockReport",
+  "array": true,
+  "summary": "بضاعة راكدة بعدد الأيام",
+  "params": [
+   "days",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getReportsLowStock",
+  "method": "GET",
+  "path": "/reports/low-stock",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "products.read",
+  "idempotency": false,
+  "request": null,
+  "response": "StockReport",
+  "array": true,
+  "summary": "تحت حد الطلب",
+  "params": [
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getSalesInvoicesId",
+  "method": "GET",
+  "path": "/sales-invoices/{id}",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "sales.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Invoice",
+  "array": false,
+  "summary": "تفاصيل فاتورة المبيعات",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postSalesInvoicesIdVoid",
+  "method": "POST",
+  "path": "/sales-invoices/{id}/void",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "sales.correct",
+  "idempotency": true,
+  "request": "Change",
+  "response": "Invoice",
+  "array": false,
+  "summary": "عكس فاتورة المبيعات",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postSalesReturns",
+  "method": "POST",
+  "path": "/sales-returns",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "sales.correct",
+  "idempotency": true,
+  "request": "ReturnInput",
+  "response": "Returned",
+  "array": false,
+  "summary": "تسجيل مرتجع المبيعات",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getSalesReturnsId",
+  "method": "GET",
+  "path": "/sales-returns/{id}",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "sales.correct",
+  "idempotency": false,
+  "request": null,
+  "response": "Returned",
+  "array": false,
+  "summary": "مرجع المرتجع",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getTenant",
+  "method": "GET",
+  "path": "/tenant",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "membership.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Business",
+  "array": false,
+  "summary": "النشاط الحالي",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "patchTenant",
+  "method": "PATCH",
+  "path": "/tenant",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "team.manage",
+  "idempotency": true,
+  "request": "BusinessUpdate",
+  "response": "Business",
+  "array": false,
+  "summary": "تعديل بيانات النشاط",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getTickets",
+  "method": "GET",
+  "path": "/tickets",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "help.use",
+  "idempotency": false,
+  "request": null,
+  "response": "Ticket",
+  "array": true,
+  "summary": "تذاكر العضو",
+  "params": [
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postTickets",
+  "method": "POST",
+  "path": "/tickets",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "help.use",
+  "idempotency": true,
+  "request": "TicketInput",
+  "response": "Ticket",
+  "array": false,
+  "summary": "فتح تذكرة",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getTicketsIdMessages",
+  "method": "GET",
+  "path": "/tickets/{id}/messages",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "help.use",
+  "idempotency": false,
+  "request": null,
+  "response": "Message",
+  "array": true,
+  "summary": "الرسائل الظاهرة للعميل",
+  "params": [
+   "id",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postTicketsIdMessages",
+  "method": "POST",
+  "path": "/tickets/{id}/messages",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "help.use",
+  "idempotency": true,
+  "request": "MessageInput",
+  "response": "Message",
+  "array": false,
+  "summary": "الرد على التذكرة",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getWorkspace",
+  "method": "GET",
+  "path": "/workspace",
+  "phase": "P1",
+  "scope": "tenant",
+  "permission": "membership.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Workspace",
+  "array": false,
+  "summary": "إعدادات الواجهة والخصائص والصلاحيات الفعلية",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminAnalytics",
+  "method": "GET",
+  "path": "/admin/analytics",
+  "phase": "P2",
+  "scope": "operator",
+  "permission": "analytics.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Analytics",
+  "array": false,
+  "summary": "تحصيلات واشتراكات وتحويل وتجديد",
+  "params": [
+   "from",
+   "to",
+   "industrySlug"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminFeatures",
+  "method": "GET",
+  "path": "/admin/features",
+  "phase": "P2",
+  "scope": "operator",
+  "permission": "feature.manage",
+  "idempotency": false,
+  "request": null,
+  "response": "Flag",
+  "array": true,
+  "summary": "نطاقات الإتاحة",
+  "params": [
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminFeatures",
+  "method": "POST",
+  "path": "/admin/features",
+  "phase": "P2",
+  "scope": "operator",
+  "permission": "feature.manage",
+  "idempotency": true,
+  "request": "FlagDraft",
+  "response": "Flag",
+  "array": false,
+  "summary": "تجهيز نطاق دون تفعيل",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "putAdminFeaturesId",
+  "method": "PUT",
+  "path": "/admin/features/{id}",
+  "phase": "P2",
+  "scope": "operator",
+  "permission": "feature.manage",
+  "idempotency": true,
+  "request": "Rollout",
+  "response": "Flag",
+  "array": false,
+  "summary": "تعديل مسودة مع الجمهور المتوقع",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminFeaturesIdPublish",
+  "method": "POST",
+  "path": "/admin/features/{id}/publish",
+  "phase": "P2",
+  "scope": "operator",
+  "permission": "feature.manage",
+  "idempotency": true,
+  "request": "Change",
+  "response": "Flag",
+  "array": false,
+  "summary": "تفعيل تدريجي",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminFeaturesIdRollback",
+  "method": "POST",
+  "path": "/admin/features/{id}/rollback",
+  "phase": "P2",
+  "scope": "operator",
+  "permission": "feature.manage",
+  "idempotency": true,
+  "request": "Change",
+  "response": "Flag",
+  "array": false,
+  "summary": "استرجاع إصدار الإتاحة",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getAdminFeedback",
+  "method": "GET",
+  "path": "/admin/feedback",
+  "phase": "P2",
+  "scope": "operator",
+  "permission": "feedback.manage",
+  "idempotency": false,
+  "request": null,
+  "response": "FeedbackGroup",
+  "array": true,
+  "summary": "الطلب حسب عدد الأنشطة",
+  "params": [
+   "industrySlug",
+   "status",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "patchAdminFeedbackId",
+  "method": "PATCH",
+  "path": "/admin/feedback/{id}",
+  "phase": "P2",
+  "scope": "operator",
+  "permission": "feedback.manage",
+  "idempotency": true,
+  "request": "FeedbackUpdate",
+  "response": "FeedbackGroup",
+  "array": false,
+  "summary": "حالة داخلية ومسودة رد",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminFeedbackIdMerge",
+  "method": "POST",
+  "path": "/admin/feedback/{id}/merge",
+  "phase": "P2",
+  "scope": "operator",
+  "permission": "feedback.manage",
+  "idempotency": true,
+  "request": "Merge",
+  "response": "FeedbackGroup",
+  "array": false,
+  "summary": "دمج طلبين مع إزالة التكرار",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminFeedbackIdPublish",
+  "method": "POST",
+  "path": "/admin/feedback/{id}/publish",
+  "phase": "P2",
+  "scope": "operator",
+  "permission": "feedback.manage",
+  "idempotency": true,
+  "request": "Version",
+  "response": "FeedbackGroup",
+  "array": false,
+  "summary": "نشر حالة مراجعة للمشتركين",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postAdminPaymentsIdRefunds",
+  "method": "POST",
+  "path": "/admin/payments/{id}/refunds",
+  "phase": "P2",
+  "scope": "operator",
+  "permission": "finance.record",
+  "idempotency": true,
+  "request": "PaidRefund",
+  "response": "FinanceRefund",
+  "array": false,
+  "summary": "تسجيل رد مالي تم خارجيًا",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getCashAccounts",
+  "method": "GET",
+  "path": "/cash-accounts",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "cash.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Account",
+  "array": true,
+  "summary": "الخزن والبنك والمحفظة",
+  "params": [
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postCashAccounts",
+  "method": "POST",
+  "path": "/cash-accounts",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "cash.write",
+  "idempotency": true,
+  "request": "AccountInput",
+  "response": "Account",
+  "array": false,
+  "summary": "إضافة خزنة",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postCashTransfers",
+  "method": "POST",
+  "path": "/cash-transfers",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "cash.write",
+  "idempotency": true,
+  "request": "Transfer",
+  "response": "Ref",
+  "array": false,
+  "summary": "نقل بين خزنتين",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getCustomerPrices",
+  "method": "GET",
+  "path": "/customer-prices",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "pricing.write",
+  "idempotency": false,
+  "request": null,
+  "response": "Price",
+  "array": true,
+  "summary": "الأسعار الخاصة",
+  "params": [
+   "partyId",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "putCustomerPrices",
+  "method": "PUT",
+  "path": "/customer-prices",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "pricing.write",
+  "idempotency": true,
+  "request": "Price",
+  "response": "Price",
+  "array": false,
+  "summary": "تحديد سعر عميل لصنف",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getExpenses",
+  "method": "GET",
+  "path": "/expenses",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "cash.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Expense",
+  "array": true,
+  "summary": "سجل المصروفات",
+  "params": [
+   "accountId",
+   "from",
+   "to",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postExpenses",
+  "method": "POST",
+  "path": "/expenses",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "cash.write",
+  "idempotency": true,
+  "request": "ExpenseInput",
+  "response": "Expense",
+  "array": false,
+  "summary": "إثبات مصروف",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postExpensesIdReverse",
+  "method": "POST",
+  "path": "/expenses/{id}/reverse",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "cash.write",
+  "idempotency": true,
+  "request": "Change",
+  "response": "Expense",
+  "array": false,
+  "summary": "عكس مصروف",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postExports",
+  "method": "POST",
+  "path": "/exports",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "data.manage",
+  "idempotency": true,
+  "request": "ExportInput",
+  "response": "Job",
+  "array": false,
+  "summary": "إنشاء ملف تصدير",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 202
+ },
+ {
+  "operationId": "postImportsPreview",
+  "method": "POST",
+  "path": "/imports/preview",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "data.manage",
+  "idempotency": false,
+  "request": "ImportInput",
+  "response": "ImportPreview",
+  "array": false,
+  "summary": "معاينة Excel قبل الإدخال",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "postImportsIdCommit",
+  "method": "POST",
+  "path": "/imports/{id}/commit",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "data.manage",
+  "idempotency": true,
+  "request": "Version",
+  "response": "Job",
+  "array": false,
+  "summary": "استيراد الصفوف الصحيحة بعد مراجعة",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 202
+ },
+ {
+  "operationId": "getJobsId",
+  "method": "GET",
+  "path": "/jobs/{id}",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "data.manage",
+  "idempotency": false,
+  "request": null,
+  "response": "Job",
+  "array": false,
+  "summary": "متابعة مهمة النشاط",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getParties",
+  "method": "GET",
+  "path": "/parties",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "parties.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Party",
+  "array": true,
+  "summary": "دليل الأطراف",
+  "params": [
+   "kind",
+   "search",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postParties",
+  "method": "POST",
+  "path": "/parties",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "parties.write",
+  "idempotency": true,
+  "request": "PartyInput",
+  "response": "Party",
+  "array": false,
+  "summary": "إنشاء عميل أو مورد أو الاثنين",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getPartiesId",
+  "method": "GET",
+  "path": "/parties/{id}",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "parties.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Party",
+  "array": false,
+  "summary": "بطاقة الطرف",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "patchPartiesId",
+  "method": "PATCH",
+  "path": "/parties/{id}",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "parties.write",
+  "idempotency": true,
+  "request": "PartyUpdate",
+  "response": "Party",
+  "array": false,
+  "summary": "تحديث الطرف",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getPartiesIdStatement",
+  "method": "GET",
+  "path": "/parties/{id}/statement",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "parties.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Statement",
+  "array": false,
+  "summary": "كشف حساب مستقل لكل صفة",
+  "params": [
+   "id",
+   "side",
+   "from",
+   "to",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getPayments",
+  "method": "GET",
+  "path": "/payments",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "cash.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Payment",
+  "array": true,
+  "summary": "دفعات وتحصيلات",
+  "params": [
+   "accountId",
+   "partyId",
+   "from",
+   "to",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postPayments",
+  "method": "POST",
+  "path": "/payments",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "cash.write",
+  "idempotency": true,
+  "request": "PaymentInput",
+  "response": "Payment",
+  "array": false,
+  "summary": "قبض أو سداد أو رد مبلغ",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getPaymentsId",
+  "method": "GET",
+  "path": "/payments/{id}",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "cash.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Payment",
+  "array": false,
+  "summary": "تفاصيل التوزيع",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postPaymentsIdReverse",
+  "method": "POST",
+  "path": "/payments/{id}/reverse",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "cash.write",
+  "idempotency": true,
+  "request": "Change",
+  "response": "Payment",
+  "array": false,
+  "summary": "عكس دفعة وفك توزيعاتها",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postProductsIdUnits",
+  "method": "POST",
+  "path": "/products/{id}/units",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "products.write",
+  "idempotency": true,
+  "request": "NewUnit",
+  "response": "Unit",
+  "array": false,
+  "summary": "إضافة تحويل وحدة وباركود جديد",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getPurchaseInvoices",
+  "method": "GET",
+  "path": "/purchase-invoices",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "purchase.read",
+  "idempotency": false,
+  "request": null,
+  "response": "InvoiceRow",
+  "array": true,
+  "summary": "قائمة فواتير المشتريات",
+  "params": [
+   "search",
+   "partyId",
+   "status",
+   "paymentStatus",
+   "from",
+   "to",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postPurchaseInvoices",
+  "method": "POST",
+  "path": "/purchase-invoices",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "purchase.draft",
+  "idempotency": true,
+  "request": "BuyDraft",
+  "response": "Invoice",
+  "array": false,
+  "summary": "إنشاء مسودة المشتريات",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postPurchaseInvoicesPreview",
+  "method": "POST",
+  "path": "/purchase-invoices/preview",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "purchase.draft",
+  "idempotency": false,
+  "request": "BuyDraft",
+  "response": "Preview",
+  "array": false,
+  "summary": "معاينة المشتريات قبل التأكيد",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "putPurchaseInvoicesId",
+  "method": "PUT",
+  "path": "/purchase-invoices/{id}",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "purchase.draft",
+  "idempotency": true,
+  "request": "EditBuy",
+  "response": "Invoice",
+  "array": false,
+  "summary": "استبدال مسودة المشتريات قبل الترحيل",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getPurchaseInvoicesIdPdf",
+  "method": "GET",
+  "path": "/purchase-invoices/{id}/pdf",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "purchase.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Link",
+  "array": false,
+  "summary": "رابط مؤقت لنسخة خارجية بلا تكلفة أو ربح",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postPurchaseInvoicesIdPost",
+  "method": "POST",
+  "path": "/purchase-invoices/{id}/post",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "purchase.post",
+  "idempotency": true,
+  "request": "Confirm",
+  "response": "Invoice",
+  "array": false,
+  "summary": "اعتماد فاتورة المشتريات",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getReplacementQuotes",
+  "method": "GET",
+  "path": "/replacement-quotes",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "pricing.write",
+  "idempotency": false,
+  "request": null,
+  "response": "Quote",
+  "array": true,
+  "summary": "عروض إعادة الشراء",
+  "params": [
+   "productId",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postReplacementQuotes",
+  "method": "POST",
+  "path": "/replacement-quotes",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "pricing.write",
+  "idempotency": true,
+  "request": "Quote",
+  "response": "Quote",
+  "array": false,
+  "summary": "سعر إحلال بتاريخ",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getReportsBreakdown",
+  "method": "GET",
+  "path": "/reports/breakdown",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "reports.profit",
+  "idempotency": false,
+  "request": null,
+  "response": "Breakdown",
+  "array": true,
+  "summary": "ربحية صنف أو عميل",
+  "params": [
+   "groupBy",
+   "from",
+   "to",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getReportsDashboard",
+  "method": "GET",
+  "path": "/reports/dashboard",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "reports.profit",
+  "idempotency": false,
+  "request": null,
+  "response": "Dashboard",
+  "array": false,
+  "summary": "ملخص المالك",
+  "params": [
+   "from",
+   "to"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getReportsProfit",
+  "method": "GET",
+  "path": "/reports/profit",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "reports.profit",
+  "idempotency": false,
+  "request": null,
+  "response": "Profit",
+  "array": false,
+  "summary": "نتيجة التشغيل",
+  "params": [
+   "from",
+   "to"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getSalesInvoices",
+  "method": "GET",
+  "path": "/sales-invoices",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "sales.read",
+  "idempotency": false,
+  "request": null,
+  "response": "InvoiceRow",
+  "array": true,
+  "summary": "قائمة فواتير المبيعات",
+  "params": [
+   "search",
+   "partyId",
+   "status",
+   "paymentStatus",
+   "from",
+   "to",
+   "cursor",
+   "limit"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postSalesInvoices",
+  "method": "POST",
+  "path": "/sales-invoices",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "sales.draft",
+  "idempotency": true,
+  "request": "SellDraft",
+  "response": "Invoice",
+  "array": false,
+  "summary": "إنشاء مسودة المبيعات",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postSalesInvoicesPreview",
+  "method": "POST",
+  "path": "/sales-invoices/preview",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "sales.draft",
+  "idempotency": false,
+  "request": "SellDraft",
+  "response": "Preview",
+  "array": false,
+  "summary": "معاينة المبيعات قبل التأكيد",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "putSalesInvoicesId",
+  "method": "PUT",
+  "path": "/sales-invoices/{id}",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "sales.draft",
+  "idempotency": true,
+  "request": "EditSell",
+  "response": "Invoice",
+  "array": false,
+  "summary": "استبدال مسودة المبيعات قبل الترحيل",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "postSalesInvoicesIdConfirm",
+  "method": "POST",
+  "path": "/sales-invoices/{id}/confirm",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "sales.confirm",
+  "idempotency": true,
+  "request": "Confirm",
+  "response": "Invoice",
+  "array": false,
+  "summary": "اعتماد فاتورة المبيعات",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
+  "operationId": "getSalesInvoicesIdPdf",
+  "method": "GET",
+  "path": "/sales-invoices/{id}/pdf",
+  "phase": "P2",
+  "scope": "tenant",
+  "permission": "sales.read",
+  "idempotency": false,
+  "request": null,
+  "response": "Link",
+  "array": false,
+  "summary": "رابط مؤقت لنسخة خارجية بلا تكلفة أو ربح",
+  "params": [
+   "id"
+  ],
+  "status": 200
+ }
+]

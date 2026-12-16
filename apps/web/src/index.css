@@ -1,0 +1,32 @@
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --color-primary: #0f766e;
+  --color-primary-dark: #005c55;
+  --color-primary-soft: #d7ece9;
+  --color-ink: #151c27;
+  --color-muted: #5f6b68;
+  --color-line: #bdc9c6;
+  --color-admin: #f9f9ff;
+  --color-danger: #ba1a1a;
+  --color-danger-soft: #ffdad6;
+  --color-warning: #7f4025;
+  --color-warning-soft: #f3e2d8;
+}
+
+html { font-family: var(--font-sans); color: var(--color-ink); background: #fff; }
+body { margin: 0; min-width: 320px; }
+* { box-sizing: border-box; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+:focus-visible { outline: 3px solid #005c55; outline-offset: 2px; }
+.tabular { font-variant-numeric: tabular-nums; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .rise, .animate-pulse, .animate-spin { animation: none; } }

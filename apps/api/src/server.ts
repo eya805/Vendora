@@ -1,2 +1,8 @@
-import { app } from './app.js'
-app.listen(3000, '127.0.0.1', () => console.log('API http://127.0.0.1:3000/health'))
+import { createDb } from './db/client.js';
+import { createApp } from './app.js';
+import { seedPlatform } from './db/seed-data.js';
+const db=createDb();
+await db.migrate();
+await seedPlatform(db);
+const port=Number(process.env.PORT)||3000;
+createApp(db).listen(port,()=>console.log(`Supplier backend on http://localhost:${port}  (health: /health)`));
