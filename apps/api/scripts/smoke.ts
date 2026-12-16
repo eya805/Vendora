@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 // Ephemeral local smoke secret only; real deployments must set JWT_SECRET.
 process.env.JWT_SECRET||=randomBytes(32).toString('hex');
-import { createPgliteDb } from '../src/db/client.js';
+import { createPgliteDb } from '../src/db/pglite.js';
 import { createApp } from '../src/app.js';
 import { seedPlatform } from '../src/db/seed-data.js';
 const db=await createPgliteDb(); await db.migrate(); await seedPlatform(db);

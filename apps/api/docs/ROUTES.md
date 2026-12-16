@@ -201,4 +201,4 @@ Base: `/api/v1` — envelope `{data, meta:{requestId}}` / `{error:{code,message,
 | POST | `/sales-invoices/{id}/confirm` | postSalesInvoicesIdConfirm | tenant | sales.confirm | required | implemented (DB-backed) |
 | GET | `/sales-invoices/{id}/pdf` | getSalesInvoicesIdPdf | tenant | sales.read | - | stubbed boundary (printable HTML, not PDF) |
 
-Plus `GET /health` and signed local file transfer: `PUT /api/v1/files/uploads/{id}/content?token=` and `GET /api/v1/files/{id}/content?token=` (outside the 182 contract operations).
+Plus `GET /health` and signed file transfer (bytes in Postgres): `PUT /api/v1/files/uploads/{id}/content?token=` and `GET /api/v1/files/{id}/content?token=` (outside the 182 contract operations).

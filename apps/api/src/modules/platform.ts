@@ -1,7 +1,7 @@
-import fs from 'node:fs';import crypto from 'node:crypto';
+import crypto from 'node:crypto';
 import type { Ctx, Handler } from './store.js';
-import { entCreate, entGet, entList, entUpdate, notify, uploadPathFor, safeStoredPath } from './store.js';
-import { uuid, err, parseMoney, nowIso, sha, normalizeArabic, requireText } from '../shared/core.js';
+import { entCreate, entGet, entList, entUpdate, notify, assertFileSize, getFileContent, deleteFileContent, createStoredFile } from './store.js';
+import { ApiError, uuid, err, parseMoney, nowIso, sha, normalizeArabic, requireText } from '../shared/core.js';
 import { seedPlatform } from '../db/seed-data.js';
 import { subscriptionView, currentSubscription } from './identity.js';
 
@@ -18,7 +18,7 @@ export const FILE_MIMES:Record<string,string[]>={
   logo:['image/png','image/jpeg','image/webp'],
   ticket:['application/pdf','image/png','image/jpeg','image/webp','text/csv','text/plain'],
 };
-export const MAX_FILE_BYTES=20*1024*1024;
+// The size limit itself lives in store.ts: 20MiB locally, 4MiB on Vercel.
 export function bytesMatchMime(mime:string,buf:Buffer){
   if(mime==='application/pdf')return buf.subarray(0,5).toString()==='%PDF-';
   if(mime==='image/png')return buf.length>8&&buf[0]===0x89&&buf.subarray(1,4).toString()==='PNG';
@@ -90,7 +90,7 @@ export const platformHandlers:Record<string,Handler>={
     const {purpose,mime,sizeBytes}=ctx.body;
     requireFileAccess(ctx,purpose);
     if(!(FILE_MIMES[purpose]||[]).includes(mime))throw err.validation('نوع الملف غير مسموح للغرض ده.',[{field:'mime',message:'نوع غير مسموح.'}]);
-    if(!Number.isInteger(sizeBytes)||sizeBytes<1||sizeBytes>MAX_FILE_BYTES)throw err.validation('الملف أكبر من ٢٠ ميجا.',[{field:'sizeBytes',message:'حجم غير صالح.'}]);
+    assertFileSize(sizeBytes);
     const fileName=requireText(ctx.body.fileName,'fileName');
     const token=crypto.randomBytes(32).toString('hex');
     const uploadExpiresAt=new Date(Date.now()+900e3).toISOString();
@@ -101,12 +101,14 @@ export const platformHandlers:Record<string,Handler>={
     const row=await entGet(ctx.db,'file',ctx.params.id,ctx.tenantId);
     requireFileAccess(ctx,row.data.purpose,row.data);
     if(row.data.state==='ready')return {id:row.id,state:'ready'};
-    const stored=safeStoredPath(row.data.path);
-    if(row.data.state!=='scanning'||!stored||!fs.existsSync(stored))throw err.validation('الملف لسه ما اترفعش.');
-    const buf=fs.readFileSync(stored);
+    const buf=row.data.state==='scanning'?await getFileContent(ctx.db,row.id,row.tenant_id):null;
+    if(!buf)throw err.validation('الملف لسه ما اترفعش.');
     const state=buf.length===row.data.sizeBytes&&bytesMatchMime(row.data.mime,buf)?'ready':'rejected';
-    if(state==='rejected')fs.rmSync(stored,{force:true});
-    const updated=await entUpdate(ctx.db,row,{state,actualSize:buf.length,...(state==='rejected'?{path:undefined}:{})});
+    // Rejected bytes are deleted, not kept around in the database.
+    const updated=await ctx.db.tx(async(tx)=>{
+      if(state==='rejected')await deleteFileContent(tx,row.id);
+      return entUpdate(tx,row,{state,actualSize:buf.length});
+    });
     return {id:updated.id,state:updated.data.state};
   },
   async getFilesId(ctx){
@@ -191,9 +193,9 @@ export const platformHandlers:Record<string,Handler>={
   // import/export
   async postImportsPreview(ctx){
     const file=await entGet(ctx.db,'file',ctx.body.fileId,ctx.tenantId);
-    const stored=safeStoredPath(file.data.path);
-    if(file.data.purpose!=='import'||file.data.state!=='ready'||!stored)throw err.validation('ملف الاستيراد مش جاهز.');
-    const text=fs.readFileSync(stored,'utf8');
+    const content=file.data.purpose==='import'&&file.data.state==='ready'?await getFileContent(ctx.db,file.id,file.tenant_id):null;
+    if(!content)throw err.validation('ملف الاستيراد مش جاهز.');
+    const text=content.toString('utf8');
     const parsed=parseImport(text,ctx.body.entity);
     if(parsed.rows.length+parsed.issues.length>5000)throw err.validation('الملف أكبر من ٥٠٠٠ صف.');
     const row=await entCreate(ctx.db,'import',ctx.tenantId!,{fileId:ctx.body.fileId,entity:ctx.body.entity,rows:parsed.rows,validRows:parsed.rows.length,invalidRows:parsed.issues.length,issues:parsed.issues});
@@ -236,10 +238,9 @@ export const platformHandlers:Record<string,Handler>={
       }else{
         csv='report,note\nprofit,"استخدم GET /reports/profit للأرقام التفصيلية"';
       }
-      const filePath=uploadPathFor(`export-${job.id}.csv`);fs.writeFileSync(filePath,'\ufeff'+csv);
-      const file=await entCreate(ctx.db,'file',ctx.tenantId!,{purpose:'export',fileName:`export-${ctx.body.report}.csv`,mime:'text/csv',sizeBytes:fs.statSync(filePath).size,state:'ready',path:filePath});
+      const file=await createStoredFile(ctx.db,ctx.tenantId!,{purpose:'export',fileName:`export-${ctx.body.report}.csv`,mime:'text/csv'},Buffer.from('\ufeff'+csv,'utf8'));
       await entUpdate(ctx.db,job,{state:'done',outputFileId:file.id});
-    }catch{await entUpdate(ctx.db,job,{state:'failed',message:'الاستيراد فشل، راجع الملف.'});}
+    }catch(e:any){await entUpdate(ctx.db,job,{state:'failed',message:e instanceof ApiError?e.message:'التصدير فشل، حاول تاني.'});}
     return jobView(await entGet(ctx.db,'job',job.id,ctx.tenantId));
   },
   async getJobsId(ctx){return jobView(await entGet(ctx.db,'job',ctx.params.id,ctx.tenantId));},

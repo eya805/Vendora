@@ -28,7 +28,8 @@ apps/api             Express + TypeScript + PostgreSQL
 packages/contracts   المعمارية والعقد وOpenAPI، المرجع عند التعارض
 compose.yaml         Postgres محلية للتطوير بس
 Dockerfile           حاوية الـAPI طويل العمر
-vercel.json          نشر الواجهة على Vercel من جذر الـmonorepo
+api/index.mjs        دالة Vercel الواحدة للـAPI كله
+vercel.json          نشر الكل على Vercel من جذر الـmonorepo، نفس الأصل
 ```
 
 الستاك: Express وReact 19 وTailwind وVite وPostgreSQL وDrizzle (أشكال
@@ -38,5 +39,6 @@ vercel.json          نشر الواجهة على Vercel من جذر الـmonor
 ## ابدأ
 
 [START-HERE.md](START-HERE.md) للتشغيل المحلي، و[DEPLOY.md](DEPLOY.md)
-للنشر: واجهة على Vercel، وAPI طويل العمر على مضيف آخر، وPostgres مُدارة.
+للنشر: الكل على Vercel مجانًا نفس الأصل (واجهة ثابتة + دالة Express واحدة +
+Neon مجانية، والملفات في القاعدة)، والسيرفر الطويل بديل مختصر هناك.
 مفيش أسرار في الريبو، ومفيش حسابات افتراضية؛ أول أدمن من متغيرات البيئة بس.

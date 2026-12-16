@@ -32,7 +32,7 @@ for (const phase of ['P0', 'P1', 'P2']) {
   for (const o of ops) out += `| ${o.method} | \`${o.path}\` | ${o.operationId} | ${o.scope} | ${o.permission || '-'} | ${o.idempotency ? 'required' : '-'} | ${status(o)} |\n`;
   out += '\n';
 }
-out += 'Plus `GET /health` and signed local file transfer: `PUT /api/v1/files/uploads/{id}/content?token=` '
+out += 'Plus `GET /health` and signed file transfer (bytes in Postgres): `PUT /api/v1/files/uploads/{id}/content?token=` '
   + `and \`GET /api/v1/files/{id}/content?token=\` (outside the ${total} contract operations).\n`;
 fs.writeFileSync('docs/ROUTES.md', out);
 console.log('docs/ROUTES.md written — total', total);
@@ -41,7 +41,7 @@ let cov = `# Coverage report\n\n${total} contract operations (P0 4, P1 128, P2 5
   + 'plus health and two signed file-transfer routes.\n\n'
   + 'Real tables: users, sessions, tenants, memberships, products, inventory_balances, '
   + 'stock_movements, invoices, invoice_lines, idempotency_keys, audit_log, operators, '
-  + 'operator_sessions, rate_limits. The long tail (subscriptions, billing requests, plans, '
+  + 'operator_sessions, rate_limits, file_contents (file bytes as bytea, no local disk). The long tail (subscriptions, billing requests, plans, '
   + 'parties, payments, cash, tickets, files, jobs, settings, leads, feedback, feature flags, '
   + 'invitations, resets, notifications...) is tenant/platform-scoped JSONB documents in '
   + '`entities`, accessed through scope-checking helpers with an optimistic version lock. '
@@ -51,7 +51,7 @@ let cov = `# Coverage report\n\n${total} contract operations (P0 4, P1 128, P2 5
   + 'Integration tests exercise the P0 money path, isolation, permissions, refresh rotation, '
   + 'invoices/returns/parties/payments, files/import/export, manual billing approval, '
   + 'bootstrap/admin accounts/must-change/deactivation/subscription adjustment, CORS and '
-  + 'validation. Most admin long-tail operations have no dedicated test yet.\n\n';
+  + 'validation, the serverless cold-start entry and database file round-trips. Most admin long-tail operations have no dedicated test yet.\n\n';
 for (const phase of ['P0', 'P1', 'P2']) {
   const ops = (operations as any[]).filter(o => o.phase === phase);
   const plain = ops.filter(o => !NOTES[o.operationId]).length;
