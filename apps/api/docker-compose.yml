@@ -2,14 +2,16 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: supplier
-      POSTGRES_PASSWORD: supplier
-      POSTGRES_DB: supplier
-    ports: ["5432:5432"]
-    volumes: ["supplier-db:/var/lib/postgresql/data"]
+      POSTGRES_USER: ${POSTGRES_USER:-vendora}
+      # No default password: compose refuses to start without one.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in your shell or .env}
+      POSTGRES_DB: ${POSTGRES_DB:-vendora}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes: ["vendora-db:/var/lib/postgresql/data"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U supplier -d supplier"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vendora} -d ${POSTGRES_DB:-vendora}"]
       interval: 3s
       timeout: 3s
       retries: 20
-volumes: { supplier-db: {} }
+volumes: { vendora-db: {} }

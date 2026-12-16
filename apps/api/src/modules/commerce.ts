@@ -1,7 +1,7 @@
-import fs from 'node:fs';import path from 'node:path';
+import fs from 'node:fs';
 import type { Ctx, Handler } from './store.js';
-import { entCreate, entGet, entList, entUpdate, audit, ensureCashAccount, cashEntry, cashBalance, view } from './store.js';
-import { uuid, err, parseMoney, fmtMoney, parseQty, fmtQty, proportional, sha, stable, nowIso, dateOnly } from '../shared/core.js';
+import { entCreate, entGet, entList, entUpdate, audit, ensureCashAccount, cashEntry, cashBalance, uploadPathFor, escapeHtml } from './store.js';
+import { uuid, err, parseMoney, fmtMoney, parseQty, fmtQty, proportional, hmacSha, stable, nowIso, dateOnly, queryRange } from '../shared/core.js';
 import { productRow, applyMovement, lockBalance, createInvoice, addLine, canCost, canProfit } from './inventory.js';
 
 async function unitFactor(db:any,ctx:Ctx,product:any,unitId?:string){
@@ -60,7 +60,7 @@ async function previewInvoice(ctx:Ctx,kind:string,draft:any){
       if(!q){ok=false;break;}repl+=(parseMoney(q.data.unitCost)*l.baseQty+500n)/1000n;}
     if(ok)replacementGap=(total-deliveryCharge)+deliveryCharge-deliveryCost-repl;
   }
-  const token=sha(stable({kind,draft,user:ctx.user.id,tenant:ctx.tenantId})+':'+(process.env.JWT_SECRET||'local'));
+  const token=hmacSha(stable({kind,draft,user:ctx.user.id,tenant:ctx.tenantId}));
   return {total:fmtMoney(total),...(canCost(ctx)&&kind==='sale'?{costOfGoods:fmtMoney(cogs)}:{}),
     ...(canProfit(ctx)&&kind==='sale'?{afterDelivery:fmtMoney(after),...(replacementGap!==undefined?{replacementGap:fmtMoney(replacementGap)}:{})}:{}),
     alerts,previewToken:token};
@@ -258,7 +258,7 @@ export const commerceHandlers:Record<string,Handler>={
   },
   async getPartiesIdStatement(ctx){
     const party=await entGet(ctx.db,'party',ctx.params.id,ctx.tenantId);
-    const side=ctx.query.side;const from=new Date(ctx.query.from),to=new Date(new Date(ctx.query.to).getTime()+86400e3);
+    const side=ctx.query.side;const {from,to}=queryRange(ctx.query);
     const kind=side==='customer'?'sale':'purchase';
     const invoices=await ctx.db.query(`SELECT * FROM invoices WHERE tenant_id=$1 AND party_id=$2 AND kind=$3 AND status='posted' ORDER BY created_at`,[ctx.tenantId,party.id,kind]);
     const payments=await entList(ctx.db,'payment',ctx.tenantId);
@@ -288,6 +288,7 @@ export const commerceHandlers:Record<string,Handler>={
   },
   async postCashTransfers(ctx){
     const amount=parseMoney(ctx.body.amount);if(amount<=0n)throw err.validation('المبلغ موجب.');
+    if(ctx.body.fromAccountId===ctx.body.toAccountId)throw err.validation('التحويل بين حسابين مختلفين.');
     await entGet(ctx.db,'cash_account',ctx.body.fromAccountId,ctx.tenantId);
     await entGet(ctx.db,'cash_account',ctx.body.toAccountId,ctx.tenantId);
     const row=await entCreate(ctx.db,'cash_transfer',ctx.tenantId!,ctx.body);
@@ -313,6 +314,7 @@ export const commerceHandlers:Record<string,Handler>={
         if(allocations.length)throw err.validation('الرد لا يقبل توزيعات.');
         await entGet(db,'return',ctx.body.returnId,ctx.tenantId);
       }
+      if(new Set(allocations.map((a:any)=>a.invoiceId)).size!==allocations.length)throw err.validation('فاتورة مكررة في التوزيع.');
       let allocated=0n;
       for(const a of allocations){
         const inv=await getInvoice(db,ctx,a.invoiceId);
@@ -380,6 +382,7 @@ export const commerceHandlers:Record<string,Handler>={
   },
   async postReplacementQuotes(ctx){
     await productRow(ctx.db,ctx.tenantId!,ctx.body.productId);
+    if(ctx.body.supplierId)await entGet(ctx.db,'party',ctx.body.supplierId,ctx.tenantId);
     const row=await entCreate(ctx.db,'replacement_quote',ctx.tenantId!,ctx.body);
     return {productId:row.data.productId,unitCost:row.data.unitCost,quotedAt:row.data.quotedAt,...(row.data.supplierId?{supplierId:row.data.supplierId}:{})};
   },
@@ -393,12 +396,12 @@ export const commerceHandlers:Record<string,Handler>={
     const p=await profitReport(ctx);
     const payments=await entList(ctx.db,'payment',ctx.tenantId);
     const receipts=payments.filter((r:any)=>r.data.status==='posted'&&r.data.details.type==='collection').reduce((s:bigint,r:any)=>s+parseMoney(r.data.details.amount),0n);
-    const low=await ctx.db.query(`SELECT count(*)::int c FROM products p LEFT JOIN inventory_balances b ON b.product_id=p.id WHERE p.tenant_id=$1 AND p.reorder_level_milli IS NOT NULL AND COALESCE(b.qty_milli,0)<=p.reorder_level_milli`,[ctx.tenantId]);
+    const low=await ctx.db.query(`SELECT count(*)::int c FROM products p LEFT JOIN inventory_balances b ON b.product_id=p.id AND b.tenant_id=p.tenant_id WHERE p.tenant_id=$1 AND p.reorder_level_milli IS NOT NULL AND COALESCE(b.qty_milli,0)<=p.reorder_level_milli`,[ctx.tenantId]);
     const invoices=await ctx.db.query(`SELECT * FROM invoices WHERE tenant_id=$1 AND status='posted' ORDER BY created_at DESC LIMIT 5`,[ctx.tenantId]);
     return {sales:p.sales,receipts:fmtMoney(receipts),lowStockCount:low[0].c,afterDelivery:p.afterDelivery,recent:invoices.map((i:any)=>({label:i.code,value:fmtMoney(BigInt(i.total_piasters))}))};
   },
   async getReportsBreakdown(ctx){
-    const from=new Date(ctx.query.from),to=new Date(new Date(ctx.query.to).getTime()+86400e3);
+    const {from,to}=queryRange(ctx.query);
     const invoices=await ctx.db.query(`SELECT * FROM invoices WHERE tenant_id=$1 AND kind='sale' AND status='posted'`,[ctx.tenantId]);
     const inRange=invoices.filter((i:any)=>new Date(i.created_at)>=from&&new Date(i.created_at)<to);
     const map=new Map<string,{id:string,name:string,sales:bigint,profit:bigint}>();
@@ -408,7 +411,7 @@ export const commerceHandlers:Record<string,Handler>={
         const cur=map.get(id)||{id,name,sales:0n,profit:0n};cur.sales+=BigInt(inv.total_piasters);cur.profit+=parseMoney(inv.data.afterDelivery||'0.00');map.set(id,cur);}
     }else{
       for(const inv of inRange){
-        const lines=await ctx.db.query(`SELECT * FROM invoice_lines WHERE invoice_id=$1`,[inv.id]);
+        const lines=await ctx.db.query(`SELECT * FROM invoice_lines WHERE invoice_id=$1 AND tenant_id=$2`,[inv.id,ctx.tenantId]);
         for(const l of lines){const cur=map.get(l.product_id)||{id:l.product_id,name:l.data.name,sales:0n,profit:0n};
           cur.sales+=parseMoney(l.data.lineTotal);cur.profit+=parseMoney(l.data.lineTotal)-parseMoney(l.data.cost||'0.00');map.set(l.product_id,cur);}
       }
@@ -449,7 +452,9 @@ async function editDraft(ctx:Ctx,kind:string){
   if(inv.version!==ctx.body.version)throw err.conflict('STALE_VERSION','المسودة اتغيرت.');
   await prepareLines(ctx.db,ctx,kind,ctx.body.draft);
   const partyId=kind==='sale'?ctx.body.draft.customerId:ctx.body.draft.supplierId;
-  await ctx.db.query(`UPDATE invoices SET data=$2::jsonb,party_id=$3,version=version+1 WHERE id=$1`,[inv.id,JSON.stringify({draft:ctx.body.draft}),partyId??null]);
+  if(partyId)await entGet(ctx.db,'party',partyId,ctx.tenantId);
+  const updated=await ctx.db.query(`UPDATE invoices SET data=$2::jsonb,party_id=$3,version=version+1 WHERE id=$1 AND tenant_id=$4 AND version=$5 RETURNING id`,[inv.id,JSON.stringify({draft:ctx.body.draft}),partyId??null,ctx.tenantId,inv.version]);
+  if(!updated[0])throw err.conflict('STALE_VERSION','المسودة اتغيرت.');
   return createDraftView(ctx,kind,await getInvoice(ctx.db,ctx,inv.id,kind));
 }
 async function createDraftView(ctx:Ctx,kind:string,inv:any){
@@ -473,15 +478,14 @@ async function confirmInvoice(ctx:Ctx,kind:string){
 async function pdfLink(ctx:Ctx,kind:string){
   const inv=await getInvoice(ctx.db,ctx,ctx.params.id,kind);
   const v=await invoiceView(ctx,inv);
-  const dir=process.env.UPLOAD_DIR||'./uploads';fs.mkdirSync(dir,{recursive:true});
-  const file=path.join(dir,`invoice-${inv.id}.html`);
-  const rows=v.lines.map((l:any)=>`<tr><td>${l.name}</td><td>${l.quantity} ${l.unit}</td><td>${l.lineTotal}</td></tr>`).join('');
-  fs.writeFileSync(file,`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${inv.code}</title><h1>فاتورة ${inv.code}</h1><table>${rows}</table><p>الإجمالي: ${v.header.total} جنيه</p></html>`);
-  const row=await entCreate(ctx.db,'file',ctx.tenantId!,{purpose:'invoice-pdf',fileName:`invoice-${inv.code}.html`,mime:'text/html',sizeBytes:fs.statSync(file).size,state:'ready',path:file});
+  const file=uploadPathFor(`invoice-${inv.id}.html`);
+  const rows=v.lines.map((l:any)=>`<tr><td>${escapeHtml(l.name)}</td><td>${escapeHtml(l.quantity)} ${escapeHtml(l.unit)}</td><td>${escapeHtml(l.lineTotal)}</td></tr>`).join('');
+  fs.writeFileSync(file,`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${escapeHtml(inv.code)}</title><h1>فاتورة ${escapeHtml(inv.code)}</h1><table>${rows}</table><p>الإجمالي: ${v.header.total} جنيه</p></html>`);
+  const row=await entCreate(ctx.db,'file',ctx.tenantId!,{purpose:'invoice-pdf',invoiceKind:kind,fileName:`invoice-${inv.code}.html`,mime:'text/html',sizeBytes:fs.statSync(file).size,state:'ready',path:file});
   return {url:`/api/v1/files/${row.id}/download`,expiresAt:new Date(Date.now()+3600e3).toISOString()};
 }
 async function profitReport(ctx:Ctx){
-  const from=new Date(ctx.query.from),to=new Date(new Date(ctx.query.to).getTime()+86400e3);
+  const {from,to}=queryRange(ctx.query);
   const invoices=await ctx.db.query(`SELECT * FROM invoices WHERE tenant_id=$1 AND kind='sale' AND status='posted'`,[ctx.tenantId]);
   const inRange=invoices.filter((i:any)=>new Date(i.created_at)>=from&&new Date(i.created_at)<to);
   let sales=0n,cogs=0n,deliveryIncome=0n,deliveryCost=0n;

@@ -1,27 +1,16 @@
 import crypto from 'node:crypto';
 import type { Ctx, Handler } from './store.js';
 import { entCreate, entGet, entList, entUpdate, audit, auditView, notify } from './store.js';
-import { uuid, err, hashPassword, verifyPassword, sha, mask, fmtMoney, parseMoney, nowIso, dateOnly, addMonths, signToken } from '../shared/core.js';
+import { uuid, err, hashPassword, verifyPassword, verifyPasswordOrDummy, sha, mask, fmtMoney, parseMoney, nowIso, dateOnly, addMonths, signToken, normalizeIdentifier, requireText, requirePassword, isValidDateOnly, queryRange } from '../shared/core.js';
 import { OPERATOR_PERMISSIONS } from '../shared/permissions.js';
-import { issueOperatorSession, subscriptionView, currentSubscription } from './identity.js';
+import { issueOperatorSession, subscriptionView, currentSubscription, requireIndustry, createTenantWithOwner, businessView, cookie } from './identity.js';
 import { requestRow, industryView, planView, ticketView } from './platform.js';
 import { seedPlatform } from '../db/seed-data.js';
 
-async function challenge(ctx:Ctx,operator:any,purpose='login'){
-  const code=process.env.OPERATOR_DEMO_OTP||String(crypto.randomInt(100000,999999));
-  const row=await entCreate(ctx.db,'operator_challenge',null,{operatorId:operator.id,codeHash:sha(code),purpose,expiresAt:new Date(Date.now()+600e3).toISOString(),used:false});
-  if(process.env.NODE_ENV!=='production')console.log(`[dev] operator ${purpose} code for ${operator.email}: ${code}`);
-  return {challengeId:row.id,expiresAt:row.data.expiresAt,maskedDestination:mask(operator.email)};
-}
-async function verifyChallenge(ctx:Ctx,purpose?:string){
-  const rows=await entList(ctx.db,'operator_challenge',null);
-  const row=rows.find((r:any)=>r.id===ctx.body.challengeId&&!r.data.used&&new Date(r.data.expiresAt)>new Date()&&(!purpose||r.data.purpose===purpose));
-  if(!row||row.data.codeHash!==sha(String(ctx.body.code)))throw err.unauth('كود التحقق غير صحيح أو منتهي.');
-  await entUpdate(ctx.db,row,{used:true});
-  const op=await ctx.db.one(`SELECT * FROM operators WHERE id=$1 AND state='active'`,[row.data.operatorId]);
-  if(!op)throw err.unauth();
-  return op;
-}
+// There is no OTP/MFA channel in this deployment (no email/SMS provider), so
+// operator login is password-only and no codes are generated, fixed, or
+// printed. Real MFA remains an open gap; sensitive publishing instead asks
+// for the operator password again (step-up) and gets a short-lived token.
 const orgView=async(ctx:Ctx,t:any)=>{
   const owner=await ctx.db.one(`SELECT u.identifier FROM memberships m JOIN users u ON u.id=m.user_id WHERE m.tenant_id=$1 AND m.role='owner' AND m.active=true LIMIT 1`,[t!.id]);
   const sub=await currentSubscription(ctx.db,t!.id);
@@ -41,65 +30,76 @@ async function allBilling(ctx:Ctx){return entList(ctx.db,'billing_request',undef
 export const adminHandlers:Record<string,Handler>={
   async postAdminAuthLogin(ctx){
     await seedPlatform(ctx.db);
-    const op=await ctx.db.one(`SELECT * FROM operators WHERE email=$1 AND state='active'`,[ctx.body.email]);
-    if(!op||!verifyPassword(ctx.body.password,op!.password_hash))throw err.unauth('بيانات الدخول غير صحيحة.');
-    return challenge(ctx,op,'login');
-  },
-  async postAdminAuthVerify(ctx){
-    const op=await verifyChallenge(ctx,'login');
-    await ctx.db.query(`UPDATE operators SET last_access_at=now() WHERE id=$1`,[op!.id]);
+    const email=normalizeIdentifier(ctx.body.email);
+    const op=await ctx.db.one(`SELECT * FROM operators WHERE lower(btrim(email))=$1`,[email]);
+    if(!verifyPasswordOrDummy(ctx.body.password,op?.password_hash)||op?.state!=='active')
+      throw err.unauth('بيانات الدخول غير صحيحة.');
+    await ctx.db.query(`UPDATE operators SET last_access_at=now() WHERE id=$1`,[op.id]);
     return issueOperatorSession(ctx,op);
   },
   async postAdminAuthRecovery(ctx){
-    const op=await ctx.db.one(`SELECT * FROM operators WHERE email=$1`,[ctx.body.identifier]);
-    if(op){const token=crypto.randomBytes(24).toString('hex');
-      await entCreate(ctx.db,'operator_reset',null,{operatorId:op!.id,tokenHash:sha(token),expiresAt:new Date(Date.now()+3600e3).toISOString(),used:false});
-      if(process.env.NODE_ENV!=='production')console.log(`[dev] operator reset token: ${token}`);}
+    // Uniform response; no delivery provider is wired yet and tokens are
+    // never printed. See README open gaps.
+    const op=await ctx.db.one(`SELECT * FROM operators WHERE lower(btrim(email))=$1 AND state='active'`,[normalizeIdentifier(ctx.body.identifier)]);
+    if(op){const token=crypto.randomBytes(32).toString('hex');
+      await entCreate(ctx.db,'operator_reset',null,{operatorId:op.id,tokenHash:sha(token),expiresAt:new Date(Date.now()+3600e3).toISOString(),used:false});}
     return {ok:true};
   },
   async postAdminAuthReset(ctx){
+    const password=requirePassword(ctx.body.password,'password',14);
     const rows=await entList(ctx.db,'operator_reset',null);
-    const row=rows.find((r:any)=>r.data.tokenHash===sha(ctx.body.token)&&!r.data.used&&new Date(r.data.expiresAt)>new Date());
+    const row=rows.find((r:any)=>r.data.tokenHash===sha(String(ctx.body.token))&&!r.data.used&&new Date(r.data.expiresAt)>new Date());
     if(!row)throw err.validation('رابط الاستعادة غير صالح.');
-    await ctx.db.query(`UPDATE operators SET password_hash=$2 WHERE id=$1`,[row.data.operatorId,hashPassword(ctx.body.password)]);
-    await ctx.db.query(`UPDATE operator_sessions SET revoked_at=now() WHERE operator_id=$1`,[row.data.operatorId]);
-    await entUpdate(ctx.db,row,{used:true});return {ok:true};
+    await ctx.db.tx(async(db)=>{
+      await entUpdate(db,row,{used:true});
+      await db.query(`UPDATE operators SET password_hash=$2 WHERE id=$1`,[row.data.operatorId,hashPassword(password)]);
+      await db.query(`UPDATE operator_sessions SET revoked_at=now() WHERE operator_id=$1 AND revoked_at IS NULL`,[row.data.operatorId]);
+    });
+    return {ok:true};
   },
   async postAdminAuthAccept(ctx){
+    const password=requirePassword(ctx.body.password,'password',14);
+    const name=requireText(ctx.body.name,'name');
     const rows=await entList(ctx.db,'operator_invite',null);
-    const row=rows.find((r:any)=>r.data.tokenHash===sha(ctx.body.token)&&r.data.status==='pending');
+    const row=rows.find((r:any)=>r.data.tokenHash===sha(String(ctx.body.token))&&r.data.status==='pending'&&(!r.data.expiresAt||new Date(r.data.expiresAt)>new Date()));
     if(!row)throw err.validation('الدعوة غير صالحة.');
-    const op=await ctx.db.one(`SELECT * FROM operators WHERE id=$1`,[row.data.operatorId]);
-    await ctx.db.query(`UPDATE operators SET name=$2,password_hash=$3,state='active',version=version+1 WHERE id=$1`,[op!.id,ctx.body.name,hashPassword(ctx.body.password)]);
-    await entUpdate(ctx.db,row,{status:'accepted'});
-    return challenge(ctx,{...op,email:op!.email},'login');
+    const op=await ctx.db.tx(async(db)=>{
+      await entUpdate(db,row,{status:'accepted'});
+      const updated=await db.query(`UPDATE operators SET name=$2,password_hash=$3,state='active',version=version+1 WHERE id=$1 AND state='invited' RETURNING *`,[row.data.operatorId,name,hashPassword(password)]);
+      if(!updated[0])throw err.validation('الدعوة غير صالحة.');
+      return updated[0];
+    });
+    return issueOperatorSession(ctx,op);
   },
   async postAdminAuthRefresh(ctx){
-    await ctx.db.query(`UPDATE operator_sessions SET revoked_at=now() WHERE id=$1`,[ctx.operator.session.id]);
+    const revoked=await ctx.db.query(`UPDATE operator_sessions SET revoked_at=now() WHERE id=$1 AND revoked_at IS NULL RETURNING id`,[ctx.operator.session.id]);
+    if(!revoked[0])throw err.unauth('الجلسة منتهية.');
     return issueOperatorSession(ctx,ctx.operator);
   },
   async postAdminAuthLogout(ctx){
     await ctx.db.query(`UPDATE operator_sessions SET revoked_at=now() WHERE id=$1`,[ctx.operator.session.id]);
-    const {cookie}=await import('./identity.js');
     ctx.setCookies.push(cookie('operator_refresh','','/api/v1/admin/auth',true,0),cookie('operator_csrf','','/',false,0));
     return {ok:true};
   },
-  async postAdminAuthStepUp(ctx){return challenge(ctx,ctx.operator,'step-up');},
-  async postAdminAuthStepUpVerify(ctx){
-    const op=await verifyChallenge(ctx,'step-up');
-    if(op!.id!==ctx.operator.id)throw err.forbidden();
-    const {token,expiresAt}=signToken({sub:op!.id,scope:'step-up'},600);
+  async postAdminAuthStepUp(ctx){
+    const op=await ctx.db.one(`SELECT * FROM operators WHERE id=$1 AND state='active'`,[ctx.operator.id]);
+    if(!op||!verifyPassword(String(ctx.body.password??''),op.password_hash))throw err.unauth('كلمة السر غير صحيحة.');
+    const {token,expiresAt}=signToken({sub:op.id,scope:'step-up',sessionId:ctx.operator.sessionId},600);
     return {verificationToken:token,expiresAt};
   },
   async getAdminOverview(ctx){
-    const tenants=await ctx.db.query(`SELECT * FROM tenants`);
     const subs=await entList(ctx.db,'subscription',undefined);
     const requests=await allBilling(ctx);
     const tickets=await entList(ctx.db,'ticket',undefined);
-    const queue=requests.filter((r:any)=>r.data.status==='pending').slice(0,10).map((r:any)=>({label:r.data.code,value:1}));
-    return {activePaid:subs.filter((s:any)=>s.data.state==='active').length,trials:subs.filter((s:any)=>s.data.state==='trial').length,
+    const today=dateOnly();
+    // Real ReviewRow objects, same shape as GET /admin/payments: the most
+    // recent pending payment requests, at most ten.
+    const pendingRows=requests.filter((r:any)=>r.data.status==='pending').reverse().slice(0,10);
+    const queue=await Promise.all(pendingRows.map(async(r:any)=>(await reviewView(ctx,r)).row));
+    return {activePaid:subs.filter((s:any)=>s.data.state==='active'&&s.data.end>=today).length,
+      trials:subs.filter((s:any)=>s.data.state==='trial'&&s.data.end>=today).length,
       pending:requests.filter((r:any)=>r.data.status==='pending').length,
-      expiring:subs.filter((s:any)=>s.data.end<=addMonths(dateOnly(),1)).length,
+      expiring:subs.filter((s:any)=>(s.data.state==='trial'||s.data.state==='active')&&s.data.end>=today&&s.data.end<=addMonths(today,1)).length,
       openTickets:tickets.filter((t:any)=>t.data.status!=='resolved').length,queue};
   },
   async getAdminBusinesses(ctx){
@@ -121,6 +121,28 @@ export const adminHandlers:Record<string,Handler>={
   },
   async postAdminBusinessesIdSuspend(ctx){return setTenantStatus(ctx,'suspended');},
   async postAdminBusinessesIdRestore(ctx){return setTenantStatus(ctx,'active');},
+  async postAdminAccounts(ctx){
+    await seedPlatform(ctx.db);
+    const name=requireText(ctx.body.name,'name');
+    const businessName=requireText(ctx.body.businessName,'businessName');
+    const identifier=normalizeIdentifier(ctx.body.identifier);
+    if(!identifier||identifier.length>240)throw err.validation('المعرّف مطلوب.',[{field:'identifier',message:'معرّف غير صالح.'}]);
+    const temporaryPassword=requirePassword(ctx.body.temporaryPassword,'temporaryPassword',10);
+    return ctx.db.tx(async(db)=>{
+      const industrySlug=await requireIndustry(db,ctx.body.industrySlug);
+      const existing=await db.one(`SELECT id FROM users WHERE lower(btrim(identifier))=$1`,[identifier]);
+      if(existing)throw err.conflict('DUPLICATE_REFERENCE','الحساب موجود بالفعل.');
+      const userId=uuid();
+      try{
+        await db.query(`INSERT INTO users(id,identifier,name,password_hash,must_change_password) VALUES($1,$2,$3,$4,true)`,
+          [userId,identifier,name,hashPassword(temporaryPassword)]);
+      }catch(e:any){if(e.code==='23505')throw err.conflict('DUPLICATE_REFERENCE','الحساب موجود بالفعل.');throw e;}
+      const {tenant,subscription}=await createTenantWithOwner(db,userId,businessName,industrySlug);
+      await audit(db,tenant.id,ctx.operator.id,'admin.account.create',userId,'ok',undefined,{tenantId:tenant.id});
+      return {userId,name,identifier,active:true,mustChangePassword:true,
+        business:businessView(tenant),subscription:subscriptionView(subscription)};
+    });
+  },
   async getAdminUsers(ctx){
     let rows=await ctx.db.query(`SELECT * FROM users ORDER BY created_at DESC`);
     if(ctx.query.search)rows=rows.filter((u:any)=>u.identifier.includes(ctx.query.search)||u.name.includes(ctx.query.search));
@@ -131,15 +153,32 @@ export const adminHandlers:Record<string,Handler>={
     const u=await ctx.db.one(`SELECT * FROM users WHERE id=$1`,[ctx.params.id]);if(!u)throw err.notFound();
     return userSummary(ctx,u);
   },
+  async postAdminUsersIdStatus(ctx){
+    if(typeof ctx.body.active!=='boolean')throw err.validation('active لازم تكون true أو false.',[{field:'active',message:'قيمة منطقية مطلوبة.'}]);
+    const reason=requireText(ctx.body.reason,'reason',4000);
+    const user=await ctx.db.tx(async(db)=>{
+      const rows=await db.query(`UPDATE users SET active=$2 WHERE id=$1 RETURNING *`,[ctx.params.id,ctx.body.active]);
+      if(!rows[0])throw err.notFound('المستخدم غير موجود.');
+      if(!ctx.body.active)
+        await db.query(`UPDATE sessions SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL`,[ctx.params.id]);
+      await audit(db,null,ctx.operator.id,ctx.body.active?'user.activate':'user.deactivate',ctx.params.id,'ok',reason);
+      return rows[0];
+    });
+    return userSummary(ctx,user);
+  },
   async postAdminUsersIdRevokeSessions(ctx){
+    const u=await ctx.db.one(`SELECT id FROM users WHERE id=$1`,[ctx.params.id]);if(!u)throw err.notFound('المستخدم غير موجود.');
     await ctx.db.query(`UPDATE sessions SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL`,[ctx.params.id]);
-    await audit(ctx.db,null,ctx.operator.id,'user.revoke-sessions',ctx.params.id,'ok',ctx.body.reason);
+    await audit(ctx.db,null,ctx.operator.id,'user.revoke-sessions',ctx.params.id,'ok',requireText(ctx.body.reason,'reason',4000));
     return {ok:true};
   },
   async postAdminMembershipsIdRevoke(ctx){
     const m=await ctx.db.one(`SELECT m.*,t.name AS business_name FROM memberships m JOIN tenants t ON t.id=m.tenant_id WHERE m.id=$1`,[ctx.params.id]);
     if(!m)throw err.notFound();if(m.version!==ctx.body.version)throw err.conflict('STALE_VERSION','العضوية اتغيرت.');
-    const rows=await ctx.db.query(`UPDATE memberships SET active=false,version=version+1 WHERE id=$1 RETURNING *`,[m.id]);
+    if(m.role==='owner'&&m.active){const owners=await ctx.db.query(`SELECT id FROM memberships WHERE tenant_id=$1 AND role='owner' AND active=true`,[m.tenant_id]);if(owners.length<=1)throw err.conflict('LAST_OWNER','لازم يفضل مالك واحد على الأقل.');}
+    const rows=await ctx.db.query(`UPDATE memberships SET active=false,version=version+1 WHERE id=$1 AND version=$2 RETURNING *`,[m.id,m.version]);
+    if(!rows[0])throw err.conflict('STALE_VERSION','العضوية اتغيرت.');
+    await audit(ctx.db,m.tenant_id,ctx.operator.id,'membership.revoke',m.id,'ok',ctx.body.reason);
     return {id:m.id,tenantId:m.tenant_id,businessName:m.business_name,role:m.role,active:false,version:rows[0].version};
   },
   async getAdminSubscriptions(ctx){
@@ -152,8 +191,28 @@ export const adminHandlers:Record<string,Handler>={
   async postAdminSubscriptionsIdExtendTrial(ctx){
     const row=await entGet(ctx.db,'subscription',ctx.params.id,undefined);
     if(row.version!==ctx.body.version)throw err.conflict('STALE_VERSION','الاشتراك اتغير.');
+    // A trial extension must never downgrade a paid/active subscription.
+    if(row.data.state!=='trial')throw err.conflict('ALREADY_REVIEWED','تمديد التجربة للاشتراكات التجريبية فقط.');
+    if(!isValidDateOnly(ctx.body.end))throw err.validation('التاريخ بصيغة YYYY-MM-DD صالحة.',[{field:'end',message:'تاريخ غير صالح.'}]);
+    if(ctx.body.end<row.data.end)throw err.validation('تاريخ التمديد لا يسبق نهاية التجربة الحالية.',[{field:'end',message:'أقصر من الحالي.'}]);
     const updated=await entUpdate(ctx.db,row,{end:ctx.body.end,state:'trial'},'trial');
-    await audit(ctx.db,row.tenant_id,ctx.operator.id,'subscription.extend-trial',row.id,'ok',ctx.body.reason);
+    await audit(ctx.db,row.tenant_id,ctx.operator.id,'subscription.extend-trial',row.id,'ok',requireText(ctx.body.reason,'reason',4000));
+    return subscriptionView(updated);
+  },
+  async postAdminSubscriptionsIdAdjust(ctx){
+    const states=['trial','active','expired','cancelled'];
+    if(!states.includes(ctx.body.state))throw err.validation('حالة اشتراك غير صالحة.',[{field:'state',message:states.join(' / ')}]);
+    if(!isValidDateOnly(ctx.body.end))throw err.validation('التاريخ بصيغة YYYY-MM-DD صالحة.',[{field:'end',message:'تاريخ غير صالح.'}]);
+    const reason=requireText(ctx.body.reason,'reason',4000);
+    const row=await entGet(ctx.db,'subscription',ctx.params.id,undefined);
+    if(row.version!==ctx.body.version)throw err.conflict('STALE_VERSION','الاشتراك اتغير.');
+    if(ctx.body.end<row.data.start)throw err.validation('نهاية الاشتراك لا تسبق بدايته.',[{field:'end',message:'قبل تاريخ البداية.'}]);
+    const updated=await ctx.db.tx(async(db)=>{
+      const next=await entUpdate(db,row,{state:ctx.body.state,end:ctx.body.end},ctx.body.state);
+      await audit(db,row.tenant_id,ctx.operator.id,'subscription.adjust',row.id,'ok',reason,
+        {from:{state:row.data.state,end:row.data.end},to:{state:ctx.body.state,end:ctx.body.end}});
+      return next;
+    });
     return subscriptionView(updated);
   },
   async getAdminPayments(ctx){
@@ -169,7 +228,8 @@ export const adminHandlers:Record<string,Handler>={
   async getAdminPaymentsIdProof(ctx){
     const row=await entGet(ctx.db,'billing_request',ctx.params.id,undefined);
     const file=await entGet(ctx.db,'file',row.data.fileId,row.tenant_id);
-    const token=crypto.randomBytes(24).toString('hex');
+    if(file.data.state!=='ready'||file.data.purpose!=='receipt')throw err.conflict('FILE_NOT_READY','إثبات الدفع غير جاهز.');
+    const token=crypto.randomBytes(32).toString('hex');
     await entUpdate(ctx.db,file,{downloadTokenHash:sha(token),downloadExpiresAt:new Date(Date.now()+900e3).toISOString()});
     return {url:`/api/v1/files/${file.id}/content?token=${token}`,expiresAt:new Date(Date.now()+900e3).toISOString()};
   },
@@ -356,7 +416,7 @@ export const adminHandlers:Record<string,Handler>={
     return {message:{id:row.id,at:row.data.at,author:row.data.author,text:row.data.text},visibility:row.data.visibility};
   },
   async getAdminAnalytics(ctx){
-    const from=new Date(ctx.query.from),to=new Date(new Date(ctx.query.to).getTime()+86400e3);
+    const {from,to}=queryRange(ctx.query);
     const requests=(await allBilling(ctx)).filter((r:any)=>r.data.status==='approved'&&new Date(r.data.submittedAt)>=from&&new Date(r.data.submittedAt)<to);
     const collections=requests.reduce((s:bigint,r:any)=>s+parseMoney(r.data.amount),0n);
     const refunds=(await entList(ctx.db,'finance_refund',undefined)).filter((r:any)=>new Date(r.data.at)>=from&&new Date(r.data.at)<to)
@@ -408,27 +468,36 @@ export const adminHandlers:Record<string,Handler>={
     return Object.entries(OPERATOR_PERMISSIONS).map(([role,grants])=>({role,grants}));
   },
   async postAdminTeamInvitations(ctx){
-    const existing=await ctx.db.one(`SELECT * FROM operators WHERE email=$1`,[ctx.body.email]);
+    const email=normalizeIdentifier(ctx.body.email);
+    const existing=await ctx.db.one(`SELECT * FROM operators WHERE lower(btrim(email))=$1`,[email]);
     if(existing)throw err.conflict('DUPLICATE_REFERENCE','المشغّل موجود.');
     const id=uuid();
-    await ctx.db.query(`INSERT INTO operators(id,email,name,password_hash,role,state) VALUES($1,$2,$3,$4,$5,'invited')`,[id,ctx.body.email,ctx.body.email,hashPassword(crypto.randomBytes(16).toString('hex')),ctx.body.role]);
-    const token=crypto.randomBytes(24).toString('hex');
-    await entCreate(ctx.db,'operator_invite',null,{operatorId:id,tokenHash:sha(token),status:'pending'});
-    if(process.env.NODE_ENV!=='production')console.log(`[dev] operator invite token for ${ctx.body.email}: ${token}`);
+    // Random unusable password until the invite is accepted. Invite delivery
+    // needs an email provider that is not wired yet; the token is stored
+    // hashed, expires, and is never printed or returned.
+    await ctx.db.query(`INSERT INTO operators(id,email,name,password_hash,role,state) VALUES($1,$2,$3,$4,$5,'invited')`,[id,email,email,hashPassword(crypto.randomBytes(32).toString('hex')),ctx.body.role]);
+    const token=crypto.randomBytes(32).toString('hex');
+    await entCreate(ctx.db,'operator_invite',null,{operatorId:id,tokenHash:sha(token),status:'pending',expiresAt:new Date(Date.now()+7*86400e3).toISOString()});
+    await audit(ctx.db,null,ctx.operator.id,'operator.invite',id);
     const op=await ctx.db.one(`SELECT * FROM operators WHERE id=$1`,[id]);
     return operatorView(op);
   },
   async patchAdminTeamId(ctx){
     const op=await ctx.db.one(`SELECT * FROM operators WHERE id=$1`,[ctx.params.id]);if(!op)throw err.notFound();
-    if(op!.version!==ctx.body.version)throw err.conflict('STALE_VERSION','المشغّل اتغير.');
-    const rows=await ctx.db.query(`UPDATE operators SET role=$2,version=version+1 WHERE id=$1 RETURNING *`,[op!.id,ctx.body.role]);
+    if(op.version!==ctx.body.version)throw err.conflict('STALE_VERSION','المشغّل اتغير.');
+    if(op.role==='owner'&&op.state==='active'&&ctx.body.role!=='owner'){const owners=await ctx.db.query(`SELECT id FROM operators WHERE role='owner' AND state='active'`);if(owners.length<=1)throw err.conflict('LAST_OWNER','لازم يفضل مالك منصة واحد على الأقل.');}
+    const rows=await ctx.db.query(`UPDATE operators SET role=$2,version=version+1 WHERE id=$1 AND version=$3 RETURNING *`,[op.id,ctx.body.role,op.version]);
+    if(!rows[0])throw err.conflict('STALE_VERSION','المشغّل اتغير.');
     await audit(ctx.db,null,ctx.operator.id,'operator.role',op!.id,'ok',ctx.body.reason);
     return operatorView(rows[0]);
   },
   async postAdminTeamIdRevoke(ctx){
     const op=await ctx.db.one(`SELECT * FROM operators WHERE id=$1`,[ctx.params.id]);if(!op)throw err.notFound();
-    if(op!.version!==ctx.body.version)throw err.conflict('STALE_VERSION','المشغّل اتغير.');
-    const rows=await ctx.db.query(`UPDATE operators SET state='revoked',version=version+1 WHERE id=$1 RETURNING *`,[op!.id]);
+    if(op.version!==ctx.body.version)throw err.conflict('STALE_VERSION','المشغّل اتغير.');
+    if(op.id===ctx.operator.id)throw err.conflict('LAST_OWNER','مش تقدر تلغي حسابك بنفسك.');
+    if(op.role==='owner'&&op.state==='active'){const owners=await ctx.db.query(`SELECT id FROM operators WHERE role='owner' AND state='active'`);if(owners.length<=1)throw err.conflict('LAST_OWNER','لازم يفضل مالك منصة واحد على الأقل.');}
+    const rows=await ctx.db.query(`UPDATE operators SET state='revoked',version=version+1 WHERE id=$1 AND version=$2 RETURNING *`,[op.id,op.version]);
+    if(!rows[0])throw err.conflict('STALE_VERSION','المشغّل اتغير.');
     await ctx.db.query(`UPDATE operator_sessions SET revoked_at=now() WHERE operator_id=$1`,[op!.id]);
     return operatorView(rows[0]);
   },
@@ -444,7 +513,7 @@ export const adminHandlers:Record<string,Handler>={
   },
   async getAdminAuditId(ctx){
     const row=await ctx.db.one(`SELECT * FROM audit_log WHERE id=$1`,[ctx.params.id]);if(!row)throw err.notFound();
-    return {event:auditView(row),beforeRedacted:'[محجوب]',afterRedacted:JSON.stringify(row.data||{}).slice(0,500)};
+    return {event:auditView(row),beforeRedacted:'[محجوب]',afterRedacted:JSON.stringify(redact(row.data||{})).slice(0,500)};
   },
   async getAdminSettings(ctx){
     await seedPlatform(ctx.db);
@@ -460,7 +529,7 @@ export const adminHandlers:Record<string,Handler>={
   async postAdminSettingsPublish(ctx){
     const {verifyToken}=await import('../shared/core.js');
     let payload:any;try{payload=verifyToken(ctx.body.verificationToken);}catch{throw err.forbidden('تحقق حديث مطلوب للنشر.');}
-    if(payload.scope!=='step-up'||payload.sub!==ctx.operator.id)throw err.forbidden('تحقق حديث مطلوب للنشر.');
+    if(payload.scope!=='step-up'||payload.sub!==ctx.operator.id||payload.sessionId!==ctx.operator.sessionId)throw err.forbidden('تحقق حديث مطلوب للنشر.');
     const row=(await entList(ctx.db,'platform_settings',null))[0];
     if(row.version!==ctx.body.version)throw err.conflict('STALE_VERSION','الإعدادات اتغيرت.');
     const updated=await entUpdate(ctx.db,row,{liveSettings:row.data.settings,status:'live'},'live');
@@ -496,13 +565,14 @@ export const adminHandlers:Record<string,Handler>={
 async function setTenantStatus(ctx:Ctx,status:string){
   const t=await ctx.db.one(`SELECT * FROM tenants WHERE id=$1`,[ctx.params.id]);if(!t)throw err.notFound();
   if(t!.version!==ctx.body.version)throw err.conflict('STALE_VERSION','النشاط اتغير.');
-  const rows=await ctx.db.query(`UPDATE tenants SET status=$2,version=version+1 WHERE id=$1 RETURNING *`,[t!.id,status]);
+  const rows=await ctx.db.query(`UPDATE tenants SET status=$2,version=version+1 WHERE id=$1 AND version=$3 RETURNING *`,[t.id,status,t.version]);
+  if(!rows[0])throw err.conflict('STALE_VERSION','النشاط اتغير.');
   await audit(ctx.db,t!.id,ctx.operator.id,`tenant.${status}`,t!.id,'ok',ctx.body.reason);
   return orgView(ctx,rows[0]);
 }
 async function userSummary(ctx:Ctx,u:any){
   const ms=await ctx.db.query(`SELECT m.*,t.name AS business_name FROM memberships m JOIN tenants t ON t.id=m.tenant_id WHERE m.user_id=$1`,[u.id]);
-  return {id:u.id,code:u.id.slice(0,8).toUpperCase(),maskedContact:mask(u.identifier),...(u.last_login_at?{lastLogin:new Date(u.last_login_at).toISOString()}:{}),active:u.active,
+  return {id:u.id,code:u.id.slice(0,8).toUpperCase(),name:u.name,mustChangePassword:!!u.must_change_password,maskedContact:mask(u.identifier),...(u.last_login_at?{lastLogin:new Date(u.last_login_at).toISOString()}:{}),active:u.active,
     memberships:ms.map((m:any)=>({id:m.id,tenantId:m.tenant_id,businessName:m.business_name,role:m.role,active:m.active,version:m.version}))};
 }
 async function decideBilling(ctx:Ctx,status:string){
@@ -549,3 +619,10 @@ async function feedbackGroups(ctx:Ctx){
   return [...byTitle.values()].map(({tenants,...rest}:any)=>rest);
 }
 const feedbackGroupView=(r:any)=>({id:r.id,title:r.data.title,distinctBusinesses:r.data.distinctBusinesses||1,sectors:r.data.sectors||[],examples:r.data.examples||[],status:r.data.status,version:r.version});
+
+function redact(value:any):any{
+  if(Array.isArray(value))return value.map(redact);
+  if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>
+    [k,/(password|token|secret|hash|csrf|cookie|authorization)/i.test(k)?'[محجوب]':redact(v)]));
+  return value;
+}

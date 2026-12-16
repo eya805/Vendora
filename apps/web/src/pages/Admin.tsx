@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate, useParams } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, CheckCircle2, Clock3, ExternalLink, LayoutDashboard, ReceiptText, ShieldCheck } from 'lucide-react';
-import { api, apiMode, session } from '../api';
+import { AlertTriangle, ArrowRight, CheckCircle2, Clock3, ExternalLink, LayoutDashboard, LogOut, ReceiptText, ShieldCheck } from 'lucide-react';
+import { api, apiMode, httpApi, session } from '../api';
 import { ApiError, type Approved, type Overview, type PaymentChannel, type PaymentStatus, type Review, type ReviewRow } from '../api/types';
 import { Button, ErrorState, Field, FormError, Loading, Select, SpinnerLabel, TextArea, TextInput, fieldErrors } from '../components/ui';
 import { formatDate, formatDateTime, formatMoney, formatQuantity, parseMoney, relativeArabic } from '../lib/numbers';
@@ -12,14 +12,28 @@ export const channelLabel: Record<PaymentChannel, string> = { instapay: 'إنس�
 const reviewerLabel = (r: ReviewRow) => !r.reviewerId ? 'غير معين' : r.reviewerId === session.operatorId ? 'معيّن لي' : 'معيّن لمراجع آخر';
 
 export function AdminShell({ children }: { children: ReactNode }) {
-  const nav = [['/admin', 'نظرة عامة', LayoutDashboard], ['/admin/payments', 'طلبات الدفع', ReceiptText]] as const;
+  const navigate = useNavigate();
+  const [loggingOut, setLoggingOut] = useState(false);
+  const can = (permission: string) => session.operatorPermissions.includes(permission);
+  const nav = [
+    ['/admin', 'إدارة الموقع', LayoutDashboard],
+    ...(can('review.read') ? [['/admin/payments', 'طلبات الدفع', ReceiptText] as const] : []),
+  ] as const;
+  async function logout() {
+    setLoggingOut(true);
+    try { await httpApi.adminLogout(); } catch { /* local operator session is cleared either way */ }
+    navigate('/admin/login', { replace: true });
+  }
   return <div className="min-h-dvh bg-admin lg:grid lg:grid-cols-[280px_1fr]">
     <aside className="border-b border-line bg-white lg:min-h-dvh lg:border-b-0 lg:border-e">
-      <div className="flex items-center justify-between p-5"><div><p dir="ltr" className="text-start font-bold text-primary">Vendora</p><p className="font-bold">إدارة المنصة</p></div><span className="inline-flex items-center gap-1 rounded-lg bg-admin px-3 py-2 text-sm"><ShieldCheck size={17} />مشغّل النظام</span></div>
+      <div className="flex items-center justify-between p-5"><div><p dir="ltr" className="text-start font-bold text-primary">Vendora</p><p className="font-bold">إدارة المنصة</p></div><span className="inline-flex items-center gap-1 rounded-lg bg-admin px-3 py-2 text-sm"><ShieldCheck size={17} />{{ owner: 'مالك المنصة', reviewer: 'مراجع', support: 'دعم' }[session.operatorRole] || session.operatorRole || 'مشغّل النظام'}</span></div>
       <nav aria-label="إدارة المنصة" className="flex gap-2 overflow-x-auto px-4 pb-4 lg:flex-col">
         {nav.map(([to, label, Icon]) => <NavLink key={to} end={to === '/admin'} to={to} className={({ isActive }) => `flex min-h-12 shrink-0 items-center gap-3 rounded-lg px-4 font-semibold ${isActive ? 'bg-primary-soft/60 text-primary-dark' : 'hover:bg-admin'}`}><Icon size={20} />{label}</NavLink>)}
-        {apiMode === 'mock' && <Link to="/app/products" className="flex min-h-12 shrink-0 items-center px-4 text-muted">أصناف المورّد</Link>}
+        {apiMode === 'mock'
+          ? <Link to="/app/products" className="flex min-h-12 shrink-0 items-center px-4 text-muted">أصناف المورّد</Link>
+          : <button disabled={loggingOut} onClick={() => void logout()} className="flex min-h-12 shrink-0 items-center gap-3 rounded-lg px-4 font-semibold text-danger hover:bg-danger-soft/40"><LogOut size={20} />{loggingOut ? 'جارٍ الخروج…' : 'خروج المشغّل'}</button>}
       </nav>
+      <p className="hidden px-5 pb-5 text-xs leading-6 text-muted lg:block">إخفاء الإجراءات هنا حسب صلاحيتك للتنظيم بس؛ الحماية الفعلية على السيرفر.</p>
     </aside>
     <main className="mx-auto w-full max-w-[1200px] p-4 sm:p-8">{children}</main>
   </div>;
@@ -30,17 +44,17 @@ function Badge({ status }: { status: PaymentStatus }) {
 }
 function Duplicate() { return <p className="mt-2 flex items-center gap-2 rounded-lg bg-danger-soft/60 p-3 font-semibold text-danger"><AlertTriangle size={19} />تنبيه: مرجع مكرر</p>; }
 
-export function AdminOverviewPage() {
+export function AdminOverviewContent() {
   const today = new Date(); const start = new Date(today); start.setDate(today.getDate() - 30);
   const iso = (d: Date) => new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
-  const [from, setFrom] = useState(iso(start)); const [to, setTo] = useState(iso(today));
+  const from = iso(start); const to = iso(today); // API overview is a current snapshot; from/to kept for contract compatibility
   const [data, setData] = useState<Overview | null>(null); const [error, setError] = useState<unknown>(null); const [loading, setLoading] = useState(true);
   const seq = useRef(0);
   const load = useCallback(async () => { if (!from || !to || from > to) { setError(new Error('اختر فترة صحيحة.')); setLoading(false); return; } const n=++seq.current; setLoading(true); try { const r=await api.getAdminOverview(from,to); if(n===seq.current){setData(r.data);setError(null);} } catch(e){ if(n===seq.current)setError(e); } finally { if(n===seq.current)setLoading(false); } }, [from,to]);
   useEffect(() => { void load(); }, [load]);
-  return <AdminShell>
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-5"><div><h1 className="text-3xl font-bold">محتاج قرارك النهارده</h1><p className="mt-2 text-muted">متابعة طلبات الاشتراك والتحويلات المعلقة</p></div>
-      <div className="flex flex-wrap gap-3"><Field label="من"><TextInput type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></Field><Field label="إلى"><TextInput type="date" value={to} onChange={(e) => setTo(e.target.value)} /></Field></div></div>
+  return <>
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-5"><div><h2 className="text-2xl font-bold">محتاج قرارك النهارده</h2><p className="mt-2 text-muted">متابعة طلبات الاشتراك والتحويلات المعلقة</p></div>
+</div>
     {error !== null && data && <div className="mb-5"><ErrorState error={error} retry={() => void load()} /></div>}{loading && data && <p role="status" className="mb-4 text-muted">جارٍ التحديث…</p>}{loading && !data ? <Loading /> : error !== null && !data ? <ErrorState error={error} retry={() => void load()} /> : data && <>
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         {[['اشتراك نشط', data.activePaid], ['أنشطة قيد التجربة', data.trials], ['تحويلات للمراجعة', data.pending], ['قرب الانتهاء', data.expiring], ['تذاكر دعم مفتوحة', data.openTickets]].map(([label, value]) =>
@@ -55,7 +69,7 @@ export function AdminOverviewPage() {
         </article>)}
       </section>
     </>}
-  </AdminShell>;
+  </>;
 }
 
 export function AdminPaymentsPage() {
@@ -141,7 +155,7 @@ function PaymentReview({ id }: { id: string }) { const navigate = useNavigate();
         </dl>
         <div className="mt-5 flex flex-wrap gap-3">
           <Button variant="outline" disabled={busy === 'proof'} onClick={() => void act('proof', async () => setProof((await api.getAdminPaymentsIdProof(id)).data))}>معاينة الإيصال</Button>
-          {proof && new Date(proof.expiresAt).getTime() > Date.now() && /^(https:|data:image\/)/.test(proof.url) && <a className="inline-flex min-h-12 items-center gap-2 font-semibold text-primary" href={proof.url} target="_blank" rel="noreferrer">فتح الإيصال <ExternalLink size={18} /></a>}
+          {proof && new Date(proof.expiresAt).getTime() > Date.now() && /^(https:|\/api\/|data:image\/)/.test(proof.url) && <a className="inline-flex min-h-12 items-center gap-2 font-semibold text-primary" href={proof.url} target="_blank" rel="noreferrer">فتح الإيصال <ExternalLink size={18} /></a>}
         </div>
         {review.start && review.end && <div className="mt-7 border-t border-line pt-5"><h3 className="mb-3 font-bold">فترة التجديد</h3><div className="grid grid-cols-2 gap-3"><div className="rounded-lg bg-admin p-4"><p className="text-sm text-muted">بداية الفترة</p><p className="font-bold">{formatDate(review.start)}</p></div><div className="rounded-lg bg-primary-soft/50 p-4"><p className="text-sm text-muted">نهاية الفترة</p><p className="font-bold">{formatDate(review.end)}</p></div></div></div>}
         {review.internalNotes.length > 0 && <div className="mt-7 border-t border-line pt-5"><h3 className="mb-3 font-bold">ملاحظات داخلية</h3><ul className="space-y-2">{review.internalNotes.map((n, i) => <li key={i} className="rounded-lg bg-admin p-3">{n}</li>)}</ul></div>}

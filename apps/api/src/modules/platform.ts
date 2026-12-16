@@ -1,7 +1,7 @@
-import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
+import fs from 'node:fs';import crypto from 'node:crypto';
 import type { Ctx, Handler } from './store.js';
-import { entCreate, entGet, entList, entUpdate, audit, notify, view } from './store.js';
-import { uuid, err, parseMoney, fmtMoney, mask, nowIso, sha, normalizeArabic } from '../shared/core.js';
+import { entCreate, entGet, entList, entUpdate, notify, uploadPathFor, safeStoredPath } from './store.js';
+import { uuid, err, parseMoney, nowIso, sha, normalizeArabic, requireText } from '../shared/core.js';
 import { seedPlatform } from '../db/seed-data.js';
 import { subscriptionView, currentSubscription } from './identity.js';
 
@@ -10,6 +10,47 @@ const planView=(r:any)=>r.data.plan;
 const requestRow=(r:any)=>({id:r.id,code:r.data.code,planName:r.data.planName,amount:r.data.amount,status:r.data.status,submittedAt:r.data.submittedAt,version:r.version,...(r.data.reason?{reason:r.data.reason}:{})});
 export { requestRow, industryView, planView };
 
+// Upload allowlist by purpose. The declared mime is re-checked against the
+// actual bytes at completion; there is still no antivirus scan.
+export const FILE_MIMES:Record<string,string[]>={
+  receipt:['application/pdf','image/png','image/jpeg','image/webp'],
+  import:['text/csv','application/json','text/plain'],
+  logo:['image/png','image/jpeg','image/webp'],
+  ticket:['application/pdf','image/png','image/jpeg','image/webp','text/csv','text/plain'],
+};
+export const MAX_FILE_BYTES=20*1024*1024;
+export function bytesMatchMime(mime:string,buf:Buffer){
+  if(mime==='application/pdf')return buf.subarray(0,5).toString()==='%PDF-';
+  if(mime==='image/png')return buf.length>8&&buf[0]===0x89&&buf.subarray(1,4).toString()==='PNG';
+  if(mime==='image/jpeg')return buf.length>3&&buf[0]===0xff&&buf[1]===0xd8&&buf[2]===0xff;
+  if(mime==='image/webp')return buf.length>12&&buf.subarray(0,4).toString()==='RIFF'&&buf.subarray(8,12).toString()==='WEBP';
+  if(mime==='text/csv'||mime==='text/plain'||mime==='application/json'){
+    if(buf.includes(0))return false;
+    if(mime==='application/json'){try{JSON.parse(buf.toString('utf8'));}catch{return false;}}
+    return true;
+  }
+  return false;
+}
+/** Purpose-level authorization on top of files.use: receipts belong to
+ *  billing, imports/exports to data managers, invoice printouts to readers
+ *  of that invoice kind. */
+export function requireFileAccess(ctx:Ctx,purpose:string,data:any={}){
+  const need=purpose==='receipt'?'billing.manage'
+    :purpose==='import'||purpose==='export'?'data.manage'
+    :purpose==='invoice-pdf'?(data.invoiceKind==='purchase'?'purchase.read':'sales.read')
+    :null;
+  if(need&&!ctx.permissions.has(need))throw err.forbidden('الملف ده محتاج صلاحية إضافية.');
+}
+async function requireProof(ctx:Ctx,proof:any){
+  const plans=await entList(ctx.db,'plan',null);
+  const plan=plans.find((r:any)=>r.data.plan.id===proof.planId&&r.data.plan.version===proof.planVersion&&r.data.state==='published');
+  if(!plan)throw err.validation('الباقة أو إصدارها غير متاح.');
+  // Tenant-scoped lookup: a receipt belonging to another business is 404.
+  const file=await entGet(ctx.db,'file',proof.fileId,ctx.tenantId);
+  if(file.data.purpose!=='receipt'||file.data.state!=='ready')throw err.validation('إثبات الدفع لازم يكون ملف إيصال جاهز.');
+  if(parseMoney(proof.amount)!==parseMoney(plan.data.plan.monthlyPrice))throw err.validation('المبلغ لا يطابق سعر الباقة.');
+  return plan;
+}
 export const platformHandlers:Record<string,Handler>={
   async getPublicSite(ctx){
     await seedPlatform(ctx.db);
@@ -39,39 +80,49 @@ export const platformHandlers:Record<string,Handler>={
       sale:{productId:'11000000-0000-4100-8100-000000000001',quantity:30,unitPrice:'29.00',deliveryCost:'90.00'}};
   },
   async postPublicLeads(ctx){
-    const row=await entCreate(ctx.db,'lead',null,{...ctx.body,status:'new',duplicate:false});
+    const contact=requireText(ctx.body.contact,'contact');
+    const existing=await entList(ctx.db,'lead',null);
+    const duplicate=existing.some((r:any)=>String(r.data.contact).trim().toLowerCase()===contact.toLowerCase()&&r.data.status!=='closed');
+    const row=await entCreate(ctx.db,'lead',null,{...ctx.body,contact,status:'new',duplicate});
     return {id:row.id,code:row.id.slice(0,8).toUpperCase()};
   },
-  // files (local disk boundary)
   async postFilesUploads(ctx){
-    if(ctx.body.sizeBytes>20*1024*1024)throw err.validation('الملف أكبر من ٢٠ ميجا.');
-    const token=crypto.randomBytes(24).toString('hex');
-    const row=await entCreate(ctx.db,'file',ctx.tenantId!,{...ctx.body,state:'pending',uploadTokenHash:sha(token),ownerId:ctx.user!.id});
-    return {id:row.id,uploadUrl:`/api/v1/files/uploads/${row.id}/content?token=${token}`,expiresAt:new Date(Date.now()+900e3).toISOString()};
+    const {purpose,mime,sizeBytes}=ctx.body;
+    requireFileAccess(ctx,purpose);
+    if(!(FILE_MIMES[purpose]||[]).includes(mime))throw err.validation('نوع الملف غير مسموح للغرض ده.',[{field:'mime',message:'نوع غير مسموح.'}]);
+    if(!Number.isInteger(sizeBytes)||sizeBytes<1||sizeBytes>MAX_FILE_BYTES)throw err.validation('الملف أكبر من ٢٠ ميجا.',[{field:'sizeBytes',message:'حجم غير صالح.'}]);
+    const fileName=requireText(ctx.body.fileName,'fileName');
+    const token=crypto.randomBytes(32).toString('hex');
+    const uploadExpiresAt=new Date(Date.now()+900e3).toISOString();
+    const row=await entCreate(ctx.db,'file',ctx.tenantId!,{purpose,fileName,mime,sizeBytes,state:'pending',uploadTokenHash:sha(token),uploadExpiresAt,ownerId:ctx.user.id});
+    return {id:row.id,uploadUrl:`/api/v1/files/uploads/${row.id}/content?token=${token}`,expiresAt:uploadExpiresAt};
   },
   async postFilesIdComplete(ctx){
     const row=await entGet(ctx.db,'file',ctx.params.id,ctx.tenantId);
-    if(!row.data.path||!fs.existsSync(row.data.path))throw err.validation('الملف لسه ما اترفعش.');
-    const stat=fs.statSync(row.data.path);
-    const head=fs.readFileSync(row.data.path).subarray(0,8);
-    const isPdf=head.toString().startsWith('%PDF');const isPng=head[0]===0x89;const isJpeg=head[0]===0xff&&head[1]===0xd8;
-    const mimeOk=row.data.mime==='application/pdf'?isPdf:row.data.mime==='image/png'?isPng:row.data.mime==='image/jpeg'?isJpeg:true;
-    const state=stat.size===row.data.sizeBytes&&mimeOk?'ready':'rejected';
-    const updated=await entUpdate(ctx.db,row,{state,actualSize:stat.size});
+    requireFileAccess(ctx,row.data.purpose,row.data);
+    if(row.data.state==='ready')return {id:row.id,state:'ready'};
+    const stored=safeStoredPath(row.data.path);
+    if(row.data.state!=='scanning'||!stored||!fs.existsSync(stored))throw err.validation('الملف لسه ما اترفعش.');
+    const buf=fs.readFileSync(stored);
+    const state=buf.length===row.data.sizeBytes&&bytesMatchMime(row.data.mime,buf)?'ready':'rejected';
+    if(state==='rejected')fs.rmSync(stored,{force:true});
+    const updated=await entUpdate(ctx.db,row,{state,actualSize:buf.length,...(state==='rejected'?{path:undefined}:{})});
     return {id:updated.id,state:updated.data.state};
   },
   async getFilesId(ctx){
     const row=await entGet(ctx.db,'file',ctx.params.id,ctx.tenantId);
+    requireFileAccess(ctx,row.data.purpose,row.data);
     return {id:row.id,state:row.data.state};
   },
   async getFilesIdDownload(ctx){
     const row=await entGet(ctx.db,'file',ctx.params.id,ctx.tenantId);
+    requireFileAccess(ctx,row.data.purpose,row.data);
     if(row.data.state!=='ready')throw err.conflict('FILE_NOT_READY','الملف مش جاهز للتنزيل.');
-    const token=crypto.randomBytes(24).toString('hex');
-    await entUpdate(ctx.db,row,{downloadTokenHash:sha(token),downloadExpiresAt:new Date(Date.now()+900e3).toISOString()});
-    return {url:`/api/v1/files/${row.id}/content?token=${token}`,expiresAt:new Date(Date.now()+900e3).toISOString()};
+    const token=crypto.randomBytes(32).toString('hex');
+    const expiresAt=new Date(Date.now()+900e3).toISOString();
+    await entUpdate(ctx.db,row,{downloadTokenHash:sha(token),downloadExpiresAt:expiresAt});
+    return {url:`/api/v1/files/${row.id}/content?token=${token}`,expiresAt};
   },
-  // billing
   async getBillingSubscription(ctx){
     const sub=await currentSubscription(ctx.db,ctx.tenantId!);
     if(!sub)throw err.notFound('لا يوجد اشتراك.');
@@ -91,14 +142,9 @@ export const platformHandlers:Record<string,Handler>={
   },
   async postBillingRequests(ctx){
     await seedPlatform(ctx.db);
-    const plans=await entList(ctx.db,'plan',null);
-    const plan=plans.find((r:any)=>r.data.plan.id===ctx.body.planId&&r.data.plan.version===ctx.body.planVersion&&r.data.state==='published');
-    if(!plan)throw err.validation('الباقة أو إصدارها غير متاح.');
-    const file=await entGet(ctx.db,'file',ctx.body.fileId,ctx.tenantId);
-    if(file.data.purpose!=='receipt'||file.data.state!=='ready')throw err.validation('إثبات الدفع لازم يكون ملف إيصال جاهز.');
-    if(parseMoney(ctx.body.amount)!==parseMoney(plan.data.plan.monthlyPrice))throw err.validation('المبلغ لا يطابق سعر الباقة.');
+    const plan=await requireProof(ctx,ctx.body);
     const code='BILL-'+String((await entList(ctx.db,'billing_request',ctx.tenantId)).length+1).padStart(4,'0');
-    const row=await entCreate(ctx.db,'billing_request',ctx.tenantId!,{...ctx.body,code,planName:plan.data.plan.name,status:'pending',submittedAt:nowIso(),matched:false,internalNotes:[]});
+    const row=await entCreate(ctx.db,'billing_request',ctx.tenantId!,{...ctx.body,reference:requireText(ctx.body.reference,'reference'),code,planName:plan.data.plan.name,status:'pending',submittedAt:nowIso(),matched:false,internalNotes:[]});
     await notify(ctx.db,ctx.tenantId!,'طلب الاشتراك قيد المراجعة.');
     return requestRow(row);
   },
@@ -106,10 +152,12 @@ export const platformHandlers:Record<string,Handler>={
     const row=await entGet(ctx.db,'billing_request',ctx.params.id,ctx.tenantId);
     if(row.version!==ctx.body.version)throw err.conflict('STALE_VERSION','الطلب اتغير.');
     if(row.data.status!=='correction')throw err.conflict('ALREADY_REVIEWED','الطلب مش محتاج تصحيح.');
-    const updated=await entUpdate(ctx.db,row,{...ctx.body.proof,status:'pending',matched:false,matchReference:undefined,submittedAt:nowIso()});
+    // Re-validate plan, amount and tenant-owned receipt: the resubmitted
+    // proof is not trusted just because the original request was.
+    const plan=await requireProof(ctx,ctx.body.proof);
+    const updated=await entUpdate(ctx.db,row,{...ctx.body.proof,reference:requireText(ctx.body.proof.reference,'reference'),planName:plan.data.plan.name,status:'pending',matched:false,matchReference:undefined,start:undefined,end:undefined,submittedAt:nowIso()});
     return requestRow(updated);
   },
-  // help
   async postTickets(ctx){
     const code='T-'+String((await entList(ctx.db,'ticket',ctx.tenantId)).length+1).padStart(4,'0');
     const row=await entCreate(ctx.db,'ticket',ctx.tenantId!,{code,subject:ctx.body.subject,status:'open',priority:'normal',createdAt:nowIso()});
@@ -143,9 +191,11 @@ export const platformHandlers:Record<string,Handler>={
   // import/export
   async postImportsPreview(ctx){
     const file=await entGet(ctx.db,'file',ctx.body.fileId,ctx.tenantId);
-    if(file.data.state!=='ready'||!file.data.path)throw err.validation('ملف الاستيراد مش جاهز.');
-    const text=fs.readFileSync(file.data.path,'utf8');
+    const stored=safeStoredPath(file.data.path);
+    if(file.data.purpose!=='import'||file.data.state!=='ready'||!stored)throw err.validation('ملف الاستيراد مش جاهز.');
+    const text=fs.readFileSync(stored,'utf8');
     const parsed=parseImport(text,ctx.body.entity);
+    if(parsed.rows.length+parsed.issues.length>5000)throw err.validation('الملف أكبر من ٥٠٠٠ صف.');
     const row=await entCreate(ctx.db,'import',ctx.tenantId!,{fileId:ctx.body.fileId,entity:ctx.body.entity,rows:parsed.rows,validRows:parsed.rows.length,invalidRows:parsed.issues.length,issues:parsed.issues});
     return {id:row.id,validRows:parsed.rows.length,invalidRows:parsed.issues.length,issues:parsed.issues,version:row.version};
   },
@@ -166,7 +216,7 @@ export const platformHandlers:Record<string,Handler>={
         }
       }
       await entUpdate(ctx.db,job,{state:'done',message:`تم استيراد ${imported} صف.`});
-    }catch(e:any){await entUpdate(ctx.db,job,{state:'failed',message:e.message});}
+    }catch{await entUpdate(ctx.db,job,{state:'failed',message:'الاستيراد فشل، راجع الملف.'});}
     const updated=await entGet(ctx.db,'job',job.id,ctx.tenantId);
     return jobView(updated);
   },
@@ -186,18 +236,17 @@ export const platformHandlers:Record<string,Handler>={
       }else{
         csv='report,note\nprofit,"استخدم GET /reports/profit للأرقام التفصيلية"';
       }
-      const dir=process.env.UPLOAD_DIR||'./uploads';fs.mkdirSync(dir,{recursive:true});
-      const filePath=path.join(dir,`export-${job.id}.csv`);fs.writeFileSync(filePath,'\ufeff'+csv);
+      const filePath=uploadPathFor(`export-${job.id}.csv`);fs.writeFileSync(filePath,'\ufeff'+csv);
       const file=await entCreate(ctx.db,'file',ctx.tenantId!,{purpose:'export',fileName:`export-${ctx.body.report}.csv`,mime:'text/csv',sizeBytes:fs.statSync(filePath).size,state:'ready',path:filePath});
       await entUpdate(ctx.db,job,{state:'done',outputFileId:file.id});
-    }catch(e:any){await entUpdate(ctx.db,job,{state:'failed',message:e.message});}
+    }catch{await entUpdate(ctx.db,job,{state:'failed',message:'الاستيراد فشل، راجع الملف.'});}
     return jobView(await entGet(ctx.db,'job',job.id,ctx.tenantId));
   },
   async getJobsId(ctx){return jobView(await entGet(ctx.db,'job',ctx.params.id,ctx.tenantId));},
 };
 export const ticketView=(r:any)=>({id:r.id,code:r.data.code,subject:r.data.subject,status:r.data.status,version:r.version,createdAt:r.data.createdAt});
 export const jobView=(r:any)=>({id:r.id,state:r.data.state,...(r.data.outputFileId?{outputFileId:r.data.outputFileId}:{}),...(r.data.message?{message:r.data.message}:{})});
-const csvCell=(v:any)=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+const csvCell=(v:any)=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
 function parseImport(text:string,entity:string){
   const issues:any[]=[];const rows:any[]=[];
   const trimmed=text.trim();

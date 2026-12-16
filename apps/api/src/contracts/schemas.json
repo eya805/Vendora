@@ -1,125 +1,284 @@
 {
  "Ok": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "ok": {
+    "type": "boolean"
+   }
+  },
   "required": [
    "ok"
-  ],
-  "props": [
-   "ok"
-  ],
-  "additional": false
+  ]
  },
  "Issue": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "field": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "message": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
   "required": [
    "field",
    "message"
-  ],
-  "props": [
-   "field",
-   "message"
-  ],
-  "additional": false
+  ]
  },
  "Fault": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "code": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "message": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "requestId": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "details": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Issue"
+    }
+   }
+  },
   "required": [
    "code",
    "message",
    "requestId"
-  ],
-  "props": [
-   "code",
-   "message",
-   "requestId",
-   "details"
-  ],
-  "additional": false
+  ]
  },
  "ErrorResponse": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "error": {
+    "$ref": "#/components/schemas/Fault"
+   }
+  },
   "required": [
    "error"
-  ],
-  "props": [
-   "error"
-  ],
-  "additional": false
+  ]
  },
  "Meta": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "requestId": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "nextCursor": {
+    "anyOf": [
+     {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+     },
+     {
+      "type": "null"
+     }
+    ]
+   }
+  },
   "required": [
    "requestId"
-  ],
-  "props": [
-   "requestId",
-   "nextCursor"
-  ],
-  "additional": false
+  ]
  },
  "Reason": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "reason": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "reason"
-  ],
-  "props": [
-   "reason"
-  ],
-  "additional": false
+  ]
  },
  "Version": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   }
+  },
   "required": [
    "version"
-  ],
-  "props": [
-   "version"
-  ],
-  "additional": false
+  ]
  },
  "Change": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "reason": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "version",
    "reason"
-  ],
-  "props": [
-   "version",
-   "reason"
-  ],
-  "additional": false
+  ]
  },
  "Link": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "url": {
+    "type": "string",
+    "format": "uri"
+   },
+   "expiresAt": {
+    "type": "string",
+    "format": "date-time"
+   }
+  },
   "required": [
    "url",
    "expiresAt"
-  ],
-  "props": [
-   "url",
-   "expiresAt"
-  ],
-  "additional": false
+  ]
  },
  "Field": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "key": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "label": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "kind": {
+    "type": "string",
+    "enum": [
+     "text",
+     "number",
+     "choice",
+     "boolean"
+    ]
+   },
+   "options": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    }
+   },
+   "required": {
+    "type": "boolean"
+   }
+  },
   "required": [
    "key",
    "label",
    "kind",
    "required"
-  ],
-  "props": [
-   "key",
-   "label",
-   "kind",
-   "options",
-   "required"
-  ],
-  "additional": false
+  ]
  },
  "Attr": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "key": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "value": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
   "required": [
    "key",
    "value"
-  ],
-  "props": [
-   "key",
-   "value"
-  ],
-  "additional": false
+  ]
  },
  "Profile": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "slug": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "description": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   },
+   "units": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    }
+   },
+   "fields": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Field"
+    }
+   },
+   "widgets": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    }
+   },
+   "features": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    }
+   }
+  },
   "required": [
    "slug",
    "name",
@@ -128,19 +287,48 @@
    "fields",
    "widgets",
    "features"
-  ],
-  "props": [
-   "slug",
-   "name",
-   "description",
-   "units",
-   "fields",
-   "widgets",
-   "features"
-  ],
-  "additional": false
+  ]
  },
  "Industry": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "slug": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "summary": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "live",
+     "pilot",
+     "waitlist"
+    ]
+   },
+   "examples": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    }
+   }
+  },
   "required": [
    "id",
    "slug",
@@ -148,18 +336,50 @@
    "summary",
    "status",
    "examples"
-  ],
-  "props": [
-   "id",
-   "slug",
-   "name",
-   "summary",
-   "status",
-   "examples"
-  ],
-  "additional": false
+  ]
  },
  "Plan": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "monthlyPrice": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "seats": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "features": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    }
+   },
+   "description": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "id",
    "version",
@@ -168,137 +388,271 @@
    "seats",
    "features",
    "description"
-  ],
-  "props": [
-   "id",
-   "version",
-   "name",
-   "monthlyPrice",
-   "seats",
-   "features",
-   "description"
-  ],
-  "additional": false
+  ]
  },
  "PublicInfo": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "title": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "supportContact": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "announcement": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   },
+   "faq": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Faq"
+    }
+   }
+  },
   "required": [
    "title",
    "supportContact",
    "faq"
-  ],
-  "props": [
-   "title",
-   "supportContact",
-   "announcement",
-   "faq"
-  ],
-  "additional": false
+  ]
  },
  "Faq": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "question": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "answer": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "question",
    "answer"
-  ],
-  "props": [
-   "question",
-   "answer"
-  ],
-  "additional": false
+  ]
  },
  "LeadInput": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "contact": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "source": {
+    "type": "string",
+    "enum": [
+     "contact",
+     "waitlist",
+     "demo"
+    ]
+   },
+   "industrySlug": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "request": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   },
+   "consent": {
+    "type": "boolean",
+    "enum": [
+     true
+    ]
+   }
+  },
   "required": [
    "contact",
    "source",
    "consent"
-  ],
-  "props": [
-   "contact",
-   "source",
-   "industrySlug",
-   "request",
-   "consent"
-  ],
-  "additional": false
+  ]
  },
  "Ref": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "code": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
   "required": [
    "id",
    "code"
-  ],
-  "props": [
-   "id",
-   "code"
-  ],
-  "additional": false
+  ]
  },
  "Credentials": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "identifier": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "password": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 128
+   }
+  },
   "required": [
    "identifier",
    "password"
-  ],
-  "props": [
-   "identifier",
-   "password"
-  ],
-  "additional": false
+  ]
  },
  "Registration": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "identifier": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "password": {
+    "type": "string",
+    "minLength": 10,
+    "maxLength": 128,
+    "writeOnly": true
+   }
+  },
   "required": [
    "name",
    "identifier",
    "password"
-  ],
-  "props": [
-   "name",
-   "identifier",
-   "password"
-  ],
-  "additional": false
+  ]
  },
  "AuthResult": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "accessToken": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4096
+   },
+   "expiresAt": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "userId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "tenantId": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
   "required": [
    "accessToken",
    "expiresAt",
    "userId"
-  ],
-  "props": [
-   "accessToken",
-   "expiresAt",
-   "userId",
-   "tenantId"
-  ],
-  "additional": false
+  ]
  },
  "Recovery": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "identifier": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
   "required": [
    "identifier"
-  ],
-  "props": [
-   "identifier"
-  ],
-  "additional": false
+  ]
  },
  "Reset": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "token": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4096
+   },
+   "password": {
+    "type": "string",
+    "minLength": 10,
+    "maxLength": 128,
+    "writeOnly": true
+   }
+  },
   "required": [
    "token",
    "password"
-  ],
-  "props": [
-   "token",
-   "password"
-  ],
-  "additional": false
+  ]
  },
  "Choice": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "tenantId": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
   "required": [
    "tenantId"
-  ],
-  "props": [
-   "tenantId"
-  ],
-  "additional": false
+  ]
  },
  "Member": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "userId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "role": {
+    "$ref": "#/components/schemas/Role"
+   },
+   "active": {
+    "type": "boolean"
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   }
+  },
   "required": [
    "id",
    "userId",
@@ -306,57 +660,124 @@
    "role",
    "active",
    "version"
-  ],
-  "props": [
-   "id",
-   "userId",
-   "name",
-   "role",
-   "active",
-   "version"
-  ],
-  "additional": false
+  ]
  },
  "Access": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "membershipId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "businessName": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "tenantId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "role": {
+    "$ref": "#/components/schemas/Role"
+   }
+  },
   "required": [
    "membershipId",
    "businessName",
    "tenantId",
    "role"
-  ],
-  "props": [
-   "membershipId",
-   "businessName",
-   "tenantId",
-   "role"
-  ],
-  "additional": false
+  ]
  },
  "Identity": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "memberships": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Access"
+    }
+   },
+   "identifier": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "mustChangePassword": {
+    "type": "boolean"
+   }
+  },
   "required": [
    "id",
    "name",
+   "identifier",
+   "mustChangePassword",
    "memberships"
-  ],
-  "props": [
-   "id",
-   "name",
-   "memberships"
-  ],
-  "additional": false
+  ]
  },
  "CreateBusiness": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "industrySlug": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
   "required": [
    "name",
    "industrySlug"
-  ],
-  "props": [
-   "name",
-   "industrySlug"
-  ],
-  "additional": false
+  ]
  },
  "Business": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "industrySlug": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "currency": {
+    "$ref": "#/components/schemas/Currency"
+   },
+   "timeZone": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   }
+  },
   "required": [
    "id",
    "name",
@@ -364,31 +785,67 @@
    "currency",
    "timeZone",
    "version"
-  ],
-  "props": [
-   "id",
-   "name",
-   "industrySlug",
-   "currency",
-   "timeZone",
-   "version"
-  ],
-  "additional": false
+  ]
  },
  "BusinessUpdate": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "industrySlug": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   }
+  },
   "required": [
    "name",
    "industrySlug",
    "version"
-  ],
-  "props": [
-   "name",
-   "industrySlug",
-   "version"
-  ],
-  "additional": false
+  ]
  },
  "Workspace": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "tenant": {
+    "$ref": "#/components/schemas/Business"
+   },
+   "member": {
+    "$ref": "#/components/schemas/Member"
+   },
+   "permissions": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    }
+   },
+   "capabilities": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    }
+   },
+   "profile": {
+    "$ref": "#/components/schemas/Profile"
+   },
+   "subscription": {
+    "$ref": "#/components/schemas/Subscription"
+   }
+  },
   "required": [
    "tenant",
    "member",
@@ -396,49 +853,96 @@
    "capabilities",
    "profile",
    "subscription"
-  ],
-  "props": [
-   "tenant",
-   "member",
-   "permissions",
-   "capabilities",
-   "profile",
-   "subscription"
-  ],
-  "additional": false
+  ]
  },
  "Invite": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "identifier": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "role": {
+    "$ref": "#/components/schemas/Role"
+   }
+  },
   "required": [
    "identifier",
    "role"
-  ],
-  "props": [
-   "identifier",
-   "role"
-  ],
-  "additional": false
+  ]
  },
  "Accept": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "token": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4096
+   }
+  },
   "required": [
    "token"
-  ],
-  "props": [
-   "token"
-  ],
-  "additional": false
+  ]
  },
  "RoleChange": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "role": {
+    "$ref": "#/components/schemas/Role"
+   }
+  },
   "required": [
    "version",
    "role"
-  ],
-  "props": [
-   "version",
-   "role"
-  ],
-  "additional": false
+  ]
  },
  "Audit": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "at": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "actor": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "action": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "reference": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "result": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "reason": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "id",
    "at",
@@ -446,30 +950,93 @@
    "action",
    "reference",
    "result"
-  ],
-  "props": [
-   "id",
-   "at",
-   "actor",
-   "action",
-   "reference",
-   "result",
-   "reason"
-  ],
-  "additional": false
+  ]
  },
  "ProductCreate": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "unit": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
   "required": [
    "name",
    "unit"
-  ],
-  "props": [
-   "name",
-   "unit"
-  ],
-  "additional": false
+  ]
  },
  "Product": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "unit": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "available": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "archived": {
+    "type": "boolean"
+   },
+   "averageCost": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,13})\\.[0-9]{6}$",
+    "description": "Omitted for zero stock or without catalog.cost."
+   },
+   "value": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "sku": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "barcode": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "reorderLevel": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "categoryId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "fields": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Attr"
+    }
+   }
+  },
   "required": [
    "id",
    "name",
@@ -477,154 +1044,329 @@
    "available",
    "version",
    "archived"
-  ],
-  "props": [
-   "id",
-   "name",
-   "unit",
-   "available",
-   "version",
-   "archived",
-   "averageCost",
-   "value",
-   "sku",
-   "barcode",
-   "reorderLevel",
-   "categoryId",
-   "fields"
-  ],
-  "additional": false
+  ]
  },
  "ProductUpdate": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "sku": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "barcode": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "reorderLevel": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "categoryId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "fields": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Attr"
+    }
+   }
+  },
   "required": [
    "version",
    "name"
-  ],
-  "props": [
-   "version",
-   "name",
-   "sku",
-   "barcode",
-   "reorderLevel",
-   "categoryId",
-   "fields"
-  ],
-  "additional": false
+  ]
  },
  "Unit": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "factor": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "barcode": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
   "required": [
    "id",
    "name",
    "factor"
-  ],
-  "props": [
-   "id",
-   "name",
-   "factor",
-   "barcode"
-  ],
-  "additional": false
+  ]
  },
  "NewUnit": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "factor": {
+    "type": "string",
+    "pattern": "^(?!0(?:\\.0{1,3})?$)(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "barcode": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   }
+  },
   "required": [
    "name",
    "factor",
    "version"
-  ],
-  "props": [
-   "name",
-   "factor",
-   "barcode",
-   "version"
-  ],
-  "additional": false
+  ]
  },
  "Label": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
   "required": [
    "name"
-  ],
-  "props": [
-   "name"
-  ],
-  "additional": false
+  ]
  },
  "Named": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
   "required": [
    "id",
    "name"
-  ],
-  "props": [
-   "id",
-   "name"
-  ],
-  "additional": false
+  ]
  },
  "QuickPurchase": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "productId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "quantity": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "goodsTotal": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "inboundFreight": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   }
+  },
   "required": [
    "productId",
    "quantity",
    "goodsTotal",
    "inboundFreight"
-  ],
-  "props": [
-   "productId",
-   "quantity",
-   "goodsTotal",
-   "inboundFreight"
-  ],
-  "additional": false
+  ]
  },
  "QuickSale": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "productId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "quantity": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "unitPrice": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "deliveryCost": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   }
+  },
   "required": [
    "productId",
    "quantity",
    "unitPrice",
    "deliveryCost"
-  ],
-  "props": [
-   "productId",
-   "quantity",
-   "unitPrice",
-   "deliveryCost"
-  ],
-  "additional": false
+  ]
  },
  "PurchaseResult": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "invoiceId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "movementId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "available": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "stockValue": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "averageCost": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,13})\\.[0-9]{6}$"
+   }
+  },
   "required": [
    "invoiceId",
    "movementId",
    "available",
    "stockValue",
    "averageCost"
-  ],
-  "props": [
-   "invoiceId",
-   "movementId",
-   "available",
-   "stockValue",
-   "averageCost"
-  ],
-  "additional": false
+  ]
  },
  "SaleResult": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "invoiceId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "movementId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "available": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "salesTotal": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "costOfGoods": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "grossProfit": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "Only with reports.profit. EGP before overhead."
+   },
+   "afterDelivery": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "Only with reports.profit. EGP before overhead."
+   }
+  },
   "required": [
    "invoiceId",
    "movementId",
    "available",
    "salesTotal"
-  ],
-  "props": [
-   "invoiceId",
-   "movementId",
-   "available",
-   "salesTotal",
-   "costOfGoods",
-   "grossProfit",
-   "afterDelivery"
-  ],
-  "additional": false
+  ]
  },
  "Movement": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "productId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "documentId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "type": {
+    "type": "string",
+    "enum": [
+     "opening",
+     "in",
+     "out",
+     "return",
+     "damage",
+     "count",
+     "reversal"
+    ]
+   },
+   "quantityDelta": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "balance": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "valueDelta": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   },
+   "at": {
+    "type": "string",
+    "format": "date-time"
+   }
+  },
   "required": [
    "id",
    "productId",
@@ -633,207 +1375,467 @@
    "quantityDelta",
    "balance",
    "at"
-  ],
-  "props": [
-   "id",
-   "productId",
-   "documentId",
-   "type",
-   "quantityDelta",
-   "balance",
-   "valueDelta",
-   "at"
-  ],
-  "additional": false
+  ]
  },
  "Balance": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "productId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "available": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "value": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "averageCost": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,13})\\.[0-9]{6}$"
+   }
+  },
   "required": [
    "productId",
    "available",
    "version"
-  ],
-  "props": [
-   "productId",
-   "available",
-   "version",
-   "value",
-   "averageCost"
-  ],
-  "additional": false
+  ]
  },
  "CountLine": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "productId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "balanceVersion": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "counted": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "unitCost": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,13})\\.[0-9]{6}$"
+   }
+  },
   "required": [
    "productId",
    "balanceVersion",
    "counted"
-  ],
-  "props": [
-   "productId",
-   "balanceVersion",
-   "counted",
-   "unitCost"
-  ],
-  "additional": false
+  ]
  },
  "Adjustment": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "type": {
+    "type": "string",
+    "enum": [
+     "opening",
+     "count",
+     "damage"
+    ]
+   },
+   "reason": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   },
+   "lines": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/CountLine"
+    },
+    "minItems": 1
+   }
+  },
   "required": [
    "type",
    "reason",
    "lines"
-  ],
-  "props": [
-   "type",
-   "reason",
-   "lines"
-  ],
-  "additional": false
+  ]
  },
  "AdjustmentResult": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "movements": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Movement"
+    },
+    "minItems": 1
+   }
+  },
   "required": [
    "id",
    "movements"
-  ],
-  "props": [
-   "id",
-   "movements"
-  ],
-  "additional": false
+  ]
  },
  "Quote": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "productId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "unitCost": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,13})\\.[0-9]{6}$"
+   },
+   "quotedAt": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "supplierId": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
   "required": [
    "productId",
    "unitCost",
    "quotedAt"
-  ],
-  "props": [
-   "productId",
-   "unitCost",
-   "quotedAt",
-   "supplierId"
-  ],
-  "additional": false
+  ]
  },
  "Price": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "productId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "partyId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "unitPrice": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   }
+  },
   "required": [
    "productId",
    "partyId",
    "unitPrice"
-  ],
-  "props": [
-   "productId",
-   "partyId",
-   "unitPrice"
-  ],
-  "additional": false
+  ]
  },
  "Dashboard": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "sales": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "receipts": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "lowStockCount": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "afterDelivery": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   },
+   "recent": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Ref"
+    }
+   }
+  },
   "required": [
    "sales",
    "receipts",
    "lowStockCount",
    "recent"
-  ],
-  "props": [
-   "sales",
-   "receipts",
-   "lowStockCount",
-   "afterDelivery",
-   "recent"
-  ],
-  "additional": false
+  ]
  },
  "Role": {
-  "required": [],
-  "props": [],
-  "additional": null
+  "type": "string",
+  "enum": [
+   "owner",
+   "manager",
+   "sales",
+   "stock",
+   "accountant",
+   "viewer"
+  ]
  },
  "PurchaseLine": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "productId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "unitId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "quantity": {
+    "type": "string",
+    "pattern": "^(?!0(?:\\.0{1,3})?$)(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "bonus": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "unitPrice": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "discount": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   }
+  },
   "required": [
    "productId",
    "quantity",
    "unitPrice",
    "discount"
-  ],
-  "props": [
-   "productId",
-   "unitId",
-   "quantity",
-   "bonus",
-   "unitPrice",
-   "discount"
-  ],
-  "additional": false
+  ]
  },
  "SaleLine": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "productId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "unitId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "quantity": {
+    "type": "string",
+    "pattern": "^(?!0(?:\\.0{1,3})?$)(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "unitPrice": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "discount": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   }
+  },
   "required": [
    "productId",
    "quantity",
    "unitPrice",
    "discount"
-  ],
-  "props": [
-   "productId",
-   "unitId",
-   "quantity",
-   "unitPrice",
-   "discount"
-  ],
-  "additional": false
+  ]
  },
  "BuyDraft": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "supplierId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "supplierRef": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "lines": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/PurchaseLine"
+    },
+    "minItems": 1
+   },
+   "inboundFreight": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "freightPayee": {
+    "type": "string",
+    "enum": [
+     "supplier",
+     "carrier"
+    ]
+   }
+  },
   "required": [
    "supplierId",
    "lines",
    "inboundFreight",
    "freightPayee"
-  ],
-  "props": [
-   "supplierId",
-   "supplierRef",
-   "lines",
-   "inboundFreight",
-   "freightPayee"
-  ],
-  "additional": false
+  ]
  },
  "SellDraft": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "customerId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "lines": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/SaleLine"
+    },
+    "minItems": 1
+   },
+   "deliveryCharge": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "deliveryCost": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "dueDate": {
+    "type": "string",
+    "format": "date"
+   }
+  },
   "required": [
    "lines",
    "deliveryCharge",
    "deliveryCost"
-  ],
-  "props": [
-   "customerId",
-   "lines",
-   "deliveryCharge",
-   "deliveryCost",
-   "dueDate"
-  ],
-  "additional": false
+  ]
  },
  "EditBuy": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "draft": {
+    "$ref": "#/components/schemas/BuyDraft"
+   }
+  },
   "required": [
    "version",
    "draft"
-  ],
-  "props": [
-   "version",
-   "draft"
-  ],
-  "additional": false
+  ]
  },
  "EditSell": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "draft": {
+    "$ref": "#/components/schemas/SellDraft"
+   }
+  },
   "required": [
    "version",
    "draft"
-  ],
-  "props": [
-   "version",
-   "draft"
-  ],
-  "additional": false
+  ]
  },
  "InvoiceLine": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "productId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "unit": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "factor": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "quantity": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "baseQuantity": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "unitPrice": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "discount": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "lineTotal": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "bonus": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "allocatedFreight": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "cost": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   }
+  },
   "required": [
    "id",
    "productId",
@@ -845,25 +1847,74 @@
    "unitPrice",
    "discount",
    "lineTotal"
-  ],
-  "props": [
-   "id",
-   "productId",
-   "name",
-   "unit",
-   "factor",
-   "quantity",
-   "baseQuantity",
-   "unitPrice",
-   "discount",
-   "lineTotal",
-   "bonus",
-   "allocatedFreight",
-   "cost"
-  ],
-  "additional": false
+  ]
  },
  "InvoiceRow": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "code": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "kind": {
+    "type": "string",
+    "enum": [
+     "sale",
+     "purchase"
+    ]
+   },
+   "partyId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "partyName": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "draft",
+     "posted",
+     "void"
+    ]
+   },
+   "total": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "due": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "paymentStatus": {
+    "type": "string",
+    "enum": [
+     "unpaid",
+     "partial",
+     "paid",
+     "credit"
+    ]
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "createdAt": {
+    "type": "string",
+    "format": "date-time"
+   }
+  },
   "required": [
    "id",
    "code",
@@ -874,143 +1925,327 @@
    "paymentStatus",
    "version",
    "createdAt"
-  ],
-  "props": [
-   "id",
-   "code",
-   "kind",
-   "partyId",
-   "partyName",
-   "status",
-   "total",
-   "due",
-   "paymentStatus",
-   "version",
-   "createdAt"
-  ],
-  "additional": false
+  ]
  },
  "Invoice": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "header": {
+    "$ref": "#/components/schemas/InvoiceRow"
+   },
+   "lines": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/InvoiceLine"
+    },
+    "minItems": 1
+   },
+   "inboundFreight": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "freightPayee": {
+    "type": "string",
+    "enum": [
+     "supplier",
+     "carrier"
+    ]
+   },
+   "deliveryCharge": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "deliveryCost": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "dueDate": {
+    "type": "string",
+    "format": "date"
+   },
+   "supplierRef": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "costOfGoods": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "grossProfit": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "Only with reports.profit. EGP before overhead."
+   },
+   "afterDelivery": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "Only with reports.profit. EGP before overhead."
+   },
+   "payments": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Ref"
+    }
+   },
+   "returns": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Ref"
+    }
+   }
+  },
   "required": [
    "header",
    "lines",
    "payments",
    "returns"
-  ],
-  "props": [
-   "header",
-   "lines",
-   "inboundFreight",
-   "freightPayee",
-   "deliveryCharge",
-   "deliveryCost",
-   "dueDate",
-   "supplierRef",
-   "costOfGoods",
-   "grossProfit",
-   "afterDelivery",
-   "payments",
-   "returns"
-  ],
-  "additional": false
+  ]
  },
  "Preview": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "total": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "costOfGoods": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "afterDelivery": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   },
+   "replacementGap": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   },
+   "alerts": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    }
+   },
+   "previewToken": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4096
+   }
+  },
   "required": [
    "total",
    "alerts",
    "previewToken"
-  ],
-  "props": [
-   "total",
-   "costOfGoods",
-   "afterDelivery",
-   "replacementGap",
-   "alerts",
-   "previewToken"
-  ],
-  "additional": false
+  ]
  },
  "Confirm": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "previewToken": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4096
+   }
+  },
   "required": [
    "version",
    "previewToken"
-  ],
-  "props": [
-   "version",
-   "previewToken"
-  ],
-  "additional": false
+  ]
  },
  "ReturnLine": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "originalLineId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "quantity": {
+    "type": "string",
+    "pattern": "^(?!0(?:\\.0{1,3})?$)(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "condition": {
+    "type": "string",
+    "enum": [
+     "resalable",
+     "damaged"
+    ]
+   }
+  },
   "required": [
    "originalLineId",
    "quantity",
    "condition"
-  ],
-  "props": [
-   "originalLineId",
-   "quantity",
-   "condition"
-  ],
-  "additional": false
+  ]
  },
  "ReturnInput": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "invoiceId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "reason": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   },
+   "lines": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/ReturnLine"
+    },
+    "minItems": 1
+   }
+  },
   "required": [
    "invoiceId",
    "version",
    "reason",
    "lines"
-  ],
-  "props": [
-   "invoiceId",
-   "version",
-   "reason",
-   "lines"
-  ],
-  "additional": false
+  ]
  },
  "Returned": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "invoiceId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "credit": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "returnedAt": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "priceVariance": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   }
+  },
   "required": [
    "id",
    "invoiceId",
    "credit",
    "returnedAt"
-  ],
-  "props": [
-   "id",
-   "invoiceId",
-   "credit",
-   "returnedAt",
-   "priceVariance"
-  ],
-  "additional": false
+  ]
  },
  "PartyInput": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "phone": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "customer": {
+    "type": "boolean"
+   },
+   "supplier": {
+    "type": "boolean"
+   }
+  },
   "required": [
    "name",
    "customer",
    "supplier"
-  ],
-  "props": [
-   "name",
-   "phone",
-   "customer",
-   "supplier"
-  ],
-  "additional": false
+  ]
  },
  "PartyUpdate": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "changes": {
+    "$ref": "#/components/schemas/PartyInput"
+   }
+  },
   "required": [
    "version",
    "changes"
-  ],
-  "props": [
-   "version",
-   "changes"
-  ],
-  "additional": false
+  ]
  },
  "Party": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "phone": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "customer": {
+    "type": "boolean"
+   },
+   "supplier": {
+    "type": "boolean"
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "receivable": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "payable": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   }
+  },
   "required": [
    "id",
    "name",
@@ -1019,92 +2254,203 @@
    "version",
    "receivable",
    "payable"
-  ],
-  "props": [
-   "id",
-   "name",
-   "phone",
-   "customer",
-   "supplier",
-   "version",
-   "receivable",
-   "payable"
-  ],
-  "additional": false
+  ]
  },
  "Entry": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "at": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "reference": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "direction": {
+    "type": "string",
+    "enum": [
+     "debit",
+     "credit"
+    ]
+   },
+   "amount": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "runningBalance": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   }
+  },
   "required": [
    "at",
    "reference",
    "direction",
    "amount",
    "runningBalance"
-  ],
-  "props": [
-   "at",
-   "reference",
-   "direction",
-   "amount",
-   "runningBalance"
-  ],
-  "additional": false
+  ]
  },
  "AccountInput": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "kind": {
+    "type": "string",
+    "enum": [
+     "cash",
+     "bank",
+     "wallet"
+    ]
+   }
+  },
   "required": [
    "name",
    "kind"
-  ],
-  "props": [
-   "name",
-   "kind"
-  ],
-  "additional": false
+  ]
  },
  "Account": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "kind": {
+    "type": "string",
+    "enum": [
+     "cash",
+     "bank",
+     "wallet"
+    ]
+   },
+   "balance": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   }
+  },
   "required": [
    "id",
    "name",
    "kind",
    "balance"
-  ],
-  "props": [
-   "id",
-   "name",
-   "kind",
-   "balance"
-  ],
-  "additional": false
+  ]
  },
  "Allocation": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "invoiceId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "amount": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   }
+  },
   "required": [
    "invoiceId",
    "amount"
-  ],
-  "props": [
-   "invoiceId",
-   "amount"
-  ],
-  "additional": false
+  ]
  },
  "PaymentInput": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "partyId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "accountId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "type": {
+    "type": "string",
+    "enum": [
+     "collection",
+     "vendor_payment",
+     "customer_refund",
+     "vendor_refund"
+    ]
+   },
+   "amount": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "allocations": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Allocation"
+    }
+   },
+   "returnId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "reference": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
   "required": [
    "partyId",
    "accountId",
    "type",
    "amount"
-  ],
-  "props": [
-   "partyId",
-   "accountId",
-   "type",
-   "amount",
-   "allocations",
-   "returnId",
-   "reference"
-  ],
-  "additional": false
+  ]
  },
  "Payment": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "code": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "at": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "posted",
+     "reversed"
+    ]
+   },
+   "details": {
+    "$ref": "#/components/schemas/PaymentInput"
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   }
+  },
   "required": [
    "id",
    "code",
@@ -1112,63 +2458,144 @@
    "status",
    "details",
    "version"
-  ],
-  "props": [
-   "id",
-   "code",
-   "at",
-   "status",
-   "details",
-   "version"
-  ],
-  "additional": false
+  ]
  },
  "Transfer": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "fromAccountId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "toAccountId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "amount": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "note": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
   "required": [
    "fromAccountId",
    "toAccountId",
    "amount"
-  ],
-  "props": [
-   "fromAccountId",
-   "toAccountId",
-   "amount",
-   "note"
-  ],
-  "additional": false
+  ]
  },
  "ExpenseInput": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "accountId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "category": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "amount": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "note": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
   "required": [
    "accountId",
    "category",
    "amount"
-  ],
-  "props": [
-   "accountId",
-   "category",
-   "amount",
-   "note"
-  ],
-  "additional": false
+  ]
  },
  "Expense": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "at": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "details": {
+    "$ref": "#/components/schemas/ExpenseInput"
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "posted",
+     "reversed"
+    ]
+   }
+  },
   "required": [
    "id",
    "at",
    "details",
    "version",
    "status"
-  ],
-  "props": [
-   "id",
-   "at",
-   "details",
-   "version",
-   "status"
-  ],
-  "additional": false
+  ]
  },
  "Profit": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "sales": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   },
+   "costOfGoods": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   },
+   "deliveryIncome": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   },
+   "deliveryCost": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   },
+   "afterDelivery": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   },
+   "expenses": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   },
+   "stockLoss": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   },
+   "purchaseVariance": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   },
+   "operatingResult": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   }
+  },
   "required": [
    "sales",
    "costOfGoods",
@@ -1179,158 +2606,344 @@
    "stockLoss",
    "purchaseVariance",
    "operatingResult"
-  ],
-  "props": [
-   "sales",
-   "costOfGoods",
-   "deliveryIncome",
-   "deliveryCost",
-   "afterDelivery",
-   "expenses",
-   "stockLoss",
-   "purchaseVariance",
-   "operatingResult"
-  ],
-  "additional": false
+  ]
  },
  "Breakdown": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "sales": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   },
+   "profit": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   }
+  },
   "required": [
    "id",
    "name",
    "sales",
    "profit"
-  ],
-  "props": [
-   "id",
-   "name",
-   "sales",
-   "profit"
-  ],
-  "additional": false
+  ]
  },
  "StockReport": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "productId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "available": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$"
+   },
+   "lastSaleAt": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "value": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   }
+  },
   "required": [
    "productId",
    "name",
    "available"
-  ],
-  "props": [
-   "productId",
-   "name",
-   "available",
-   "lastSaleAt",
-   "value"
-  ],
-  "additional": false
+  ]
  },
  "FileInput": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "purpose": {
+    "type": "string",
+    "enum": [
+     "receipt",
+     "import",
+     "logo",
+     "ticket"
+    ]
+   },
+   "fileName": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "mime": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "sizeBytes": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 20971520
+   }
+  },
   "required": [
    "purpose",
    "fileName",
    "mime",
    "sizeBytes"
-  ],
-  "props": [
-   "purpose",
-   "fileName",
-   "mime",
-   "sizeBytes"
-  ],
-  "additional": false
+  ]
  },
  "Upload": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "uploadUrl": {
+    "type": "string",
+    "format": "uri"
+   },
+   "expiresAt": {
+    "type": "string",
+    "format": "date-time"
+   }
+  },
   "required": [
    "id",
    "uploadUrl",
    "expiresAt"
-  ],
-  "props": [
-   "id",
-   "uploadUrl",
-   "expiresAt"
-  ],
-  "additional": false
+  ]
  },
  "FileStatus": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "state": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "scanning",
+     "ready",
+     "rejected"
+    ]
+   }
+  },
   "required": [
    "id",
    "state"
-  ],
-  "props": [
-   "id",
-   "state"
-  ],
-  "additional": false
+  ]
  },
  "ImportInput": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "fileId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "entity": {
+    "type": "string",
+    "enum": [
+     "products",
+     "parties"
+    ]
+   }
+  },
   "required": [
    "fileId",
    "entity"
-  ],
-  "props": [
-   "fileId",
-   "entity"
-  ],
-  "additional": false
+  ]
  },
  "ImportPreview": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "validRows": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "invalidRows": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "issues": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Issue"
+    }
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   }
+  },
   "required": [
    "id",
    "validRows",
    "invalidRows",
    "issues",
    "version"
-  ],
-  "props": [
-   "id",
-   "validRows",
-   "invalidRows",
-   "issues",
-   "version"
-  ],
-  "additional": false
+  ]
  },
  "ExportInput": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "report": {
+    "type": "string",
+    "enum": [
+     "products",
+     "parties",
+     "movements",
+     "profit"
+    ]
+   },
+   "from": {
+    "type": "string",
+    "format": "date"
+   },
+   "to": {
+    "type": "string",
+    "format": "date"
+   }
+  },
   "required": [
    "report"
-  ],
-  "props": [
-   "report",
-   "from",
-   "to"
-  ],
-  "additional": false
+  ]
  },
  "Job": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "state": {
+    "type": "string",
+    "enum": [
+     "queued",
+     "running",
+     "failed",
+     "done"
+    ]
+   },
+   "outputFileId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "message": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
   "required": [
    "id",
    "state"
-  ],
-  "props": [
-   "id",
-   "state",
-   "outputFileId",
-   "message"
-  ],
-  "additional": false
+  ]
  },
  "Notification": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "text": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   },
+   "at": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "read": {
+    "type": "boolean"
+   },
+   "link": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
   "required": [
    "id",
    "text",
    "at",
    "read"
-  ],
-  "props": [
-   "id",
-   "text",
-   "at",
-   "read",
-   "link"
-  ],
-  "additional": false
+  ]
  },
  "Subscription": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "tenantId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "planId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "planVersion": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "state": {
+    "type": "string",
+    "enum": [
+     "trial",
+     "active",
+     "expired",
+     "cancelled"
+    ]
+   },
+   "start": {
+    "type": "string",
+    "format": "date"
+   },
+   "end": {
+    "type": "string",
+    "format": "date"
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   }
+  },
   "required": [
    "id",
    "tenantId",
@@ -1340,20 +2953,48 @@
    "start",
    "end",
    "version"
-  ],
-  "props": [
-   "id",
-   "tenantId",
-   "planId",
-   "planVersion",
-   "state",
-   "start",
-   "end",
-   "version"
-  ],
-  "additional": false
+  ]
  },
  "Proof": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "planId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "planVersion": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "channel": {
+    "type": "string",
+    "enum": [
+     "instapay",
+     "wallet"
+    ]
+   },
+   "reference": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "amount": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "paidAt": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "fileId": {
+    "type": "string",
+    "format": "uuid",
+    "description": "Ready payment proof owned by the active tenant."
+   }
+  },
   "required": [
    "planId",
    "planVersion",
@@ -1362,30 +3003,73 @@
    "amount",
    "paidAt",
    "fileId"
-  ],
-  "props": [
-   "planId",
-   "planVersion",
-   "channel",
-   "reference",
-   "amount",
-   "paidAt",
-   "fileId"
-  ],
-  "additional": false
+  ]
  },
  "Resubmit": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "proof": {
+    "$ref": "#/components/schemas/Proof"
+   }
+  },
   "required": [
    "version",
    "proof"
-  ],
-  "props": [
-   "version",
-   "proof"
-  ],
-  "additional": false
+  ]
  },
  "RequestRow": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "code": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "planName": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "amount": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "correction",
+     "approved",
+     "rejected"
+    ]
+   },
+   "submittedAt": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "reason": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "id",
    "code",
@@ -1394,31 +3078,64 @@
    "status",
    "submittedAt",
    "version"
-  ],
-  "props": [
-   "id",
-   "code",
-   "planName",
-   "amount",
-   "status",
-   "submittedAt",
-   "version",
-   "reason"
-  ],
-  "additional": false
+  ]
  },
  "TicketInput": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "subject": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "text": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "subject",
    "text"
-  ],
-  "props": [
-   "subject",
-   "text"
-  ],
-  "additional": false
+  ]
  },
  "Ticket": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "code": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "subject": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "open",
+     "waiting",
+     "resolved"
+    ]
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "createdAt": {
+    "type": "string",
+    "format": "date-time"
+   }
+  },
   "required": [
    "id",
    "code",
@@ -1426,118 +3143,192 @@
    "status",
    "version",
    "createdAt"
-  ],
-  "props": [
-   "id",
-   "code",
-   "subject",
-   "status",
-   "version",
-   "createdAt"
-  ],
-  "additional": false
+  ]
  },
  "MessageInput": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "text": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "text"
-  ],
-  "props": [
-   "text"
-  ],
-  "additional": false
+  ]
  },
  "Message": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "at": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "author": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240,
+    "description": "Public display name. Internal posts are excluded."
+   },
+   "text": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "id",
    "at",
    "author",
    "text"
-  ],
-  "props": [
-   "id",
-   "at",
-   "author",
-   "text"
-  ],
-  "additional": false
+  ]
  },
  "FeedbackInput": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "title": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "description": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "title",
    "description"
-  ],
-  "props": [
-   "title",
-   "description"
-  ],
-  "additional": false
+  ]
  },
  "Feedback": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "title": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "received",
+     "reviewing",
+     "planned",
+     "live",
+     "closed"
+    ]
+   }
+  },
   "required": [
    "id",
    "title",
    "status"
-  ],
-  "props": [
-   "id",
-   "title",
-   "status"
-  ],
-  "additional": false
+  ]
  },
  "AdminLogin": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "email": {
+    "type": "string",
+    "format": "email",
+    "maxLength": 240
+   },
+   "password": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 128
+   }
+  },
   "required": [
    "email",
    "password"
-  ],
-  "props": [
-   "email",
-   "password"
-  ],
-  "additional": false
- },
- "Challenge": {
-  "required": [
-   "challengeId",
-   "expiresAt",
-   "maskedDestination"
-  ],
-  "props": [
-   "challengeId",
-   "expiresAt",
-   "maskedDestination"
-  ],
-  "additional": false
- },
- "Verify": {
-  "required": [
-   "challengeId",
-   "code"
-  ],
-  "props": [
-   "challengeId",
-   "code"
-  ],
-  "additional": false
+  ]
  },
  "OperatorSession": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "accessToken": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4096
+   },
+   "expiresAt": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "operatorId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "role": {
+    "$ref": "#/components/schemas/OperatorRole"
+   },
+   "permissions": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    },
+    "description": "Server resolved permission codes for staff only."
+   }
+  },
   "required": [
    "accessToken",
    "expiresAt",
    "operatorId",
    "role",
    "permissions"
-  ],
-  "props": [
-   "accessToken",
-   "expiresAt",
-   "operatorId",
-   "role",
-   "permissions"
-  ],
-  "additional": false
+  ]
  },
  "Overview": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "activePaid": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "trials": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "pending": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "expiring": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "openTickets": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "queue": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/ReviewRow"
+    }
+   }
+  },
   "required": [
    "activePaid",
    "trials",
@@ -1545,18 +3336,52 @@
    "expiring",
    "openTickets",
    "queue"
-  ],
-  "props": [
-   "activePaid",
-   "trials",
-   "pending",
-   "expiring",
-   "openTickets",
-   "queue"
-  ],
-  "additional": false
+  ]
  },
  "Org": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "code": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "industrySlug": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "ownerMasked": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "active",
+     "suspended"
+    ]
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "subscription": {
+    "$ref": "#/components/schemas/Subscription"
+   }
+  },
   "required": [
    "id",
    "code",
@@ -1565,20 +3390,37 @@
    "ownerMasked",
    "status",
    "version"
-  ],
-  "props": [
-   "id",
-   "code",
-   "name",
-   "industrySlug",
-   "ownerMasked",
-   "status",
-   "version",
-   "subscription"
-  ],
-  "additional": false
+  ]
  },
  "MembershipInfo": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "tenantId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "businessName": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "role": {
+    "$ref": "#/components/schemas/Role"
+   },
+   "active": {
+    "type": "boolean"
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   }
+  },
   "required": [
    "id",
    "tenantId",
@@ -1586,67 +3428,169 @@
    "role",
    "active",
    "version"
-  ],
-  "props": [
-   "id",
-   "tenantId",
-   "businessName",
-   "role",
-   "active",
-   "version"
-  ],
-  "additional": false
+  ]
  },
  "UserSummary": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "code": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "maskedContact": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "lastLogin": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "active": {
+    "type": "boolean"
+   },
+   "memberships": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/MembershipInfo"
+    }
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "mustChangePassword": {
+    "type": "boolean"
+   }
+  },
   "required": [
    "id",
    "code",
+   "name",
    "maskedContact",
+   "mustChangePassword",
    "active",
    "memberships"
-  ],
-  "props": [
-   "id",
-   "code",
-   "maskedContact",
-   "lastLogin",
-   "active",
-   "memberships"
-  ],
-  "additional": false
+  ]
  },
  "Extend": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "end": {
+    "type": "string",
+    "format": "date"
+   },
+   "reason": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "version",
    "end",
    "reason"
-  ],
-  "props": [
-   "version",
-   "end",
-   "reason"
-  ],
-  "additional": false
+  ]
  },
  "ReviewRow": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "request": {
+    "$ref": "#/components/schemas/RequestRow"
+   },
+   "tenantId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "businessName": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "channel": {
+    "type": "string",
+    "enum": [
+     "instapay",
+     "wallet"
+    ]
+   },
+   "reviewerId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "duplicate": {
+    "type": "boolean"
+   }
+  },
   "required": [
    "request",
    "tenantId",
    "businessName",
    "channel",
    "duplicate"
-  ],
-  "props": [
-   "request",
-   "tenantId",
-   "businessName",
-   "channel",
-   "reviewerId",
-   "duplicate"
-  ],
-  "additional": false
+  ]
  },
  "Review": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "row": {
+    "$ref": "#/components/schemas/ReviewRow"
+   },
+   "maskedReference": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "paidAt": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "expected": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "matched": {
+    "type": "boolean"
+   },
+   "start": {
+    "type": "string",
+    "format": "date"
+   },
+   "end": {
+    "type": "string",
+    "format": "date"
+   },
+   "internalNotes": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    },
+    "description": "Platform reviewers only"
+   },
+   "matchReference": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
   "required": [
    "row",
    "maskedReference",
@@ -1654,130 +3598,284 @@
    "expected",
    "matched",
    "internalNotes"
-  ],
-  "props": [
-   "row",
-   "maskedReference",
-   "paidAt",
-   "expected",
-   "matched",
-   "start",
-   "end",
-   "internalNotes",
-   "matchReference"
-  ],
-  "additional": false
+  ]
  },
  "Match": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "receivingEntryRef": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "amount": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "receivedAt": {
+    "type": "string",
+    "format": "date-time"
+   }
+  },
   "required": [
    "version",
    "receivingEntryRef",
    "amount",
    "receivedAt"
-  ],
-  "props": [
-   "version",
-   "receivingEntryRef",
-   "amount",
-   "receivedAt"
-  ],
-  "additional": false
+  ]
  },
  "Decision": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "customerReason": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   },
+   "internalNote": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "version",
    "customerReason"
-  ],
-  "props": [
-   "version",
-   "customerReason",
-   "internalNote"
-  ],
-  "additional": false
+  ]
  },
  "Approve": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "expectedStart": {
+    "type": "string",
+    "format": "date"
+   },
+   "expectedEnd": {
+    "type": "string",
+    "format": "date"
+   }
+  },
   "required": [
    "version",
    "expectedStart",
    "expectedEnd"
-  ],
-  "props": [
-   "version",
-   "expectedStart",
-   "expectedEnd"
-  ],
-  "additional": false
+  ]
  },
  "Approved": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "request": {
+    "$ref": "#/components/schemas/RequestRow"
+   },
+   "subscription": {
+    "$ref": "#/components/schemas/Subscription"
+   },
+   "auditId": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
   "required": [
    "request",
    "subscription",
    "auditId"
-  ],
-  "props": [
-   "request",
-   "subscription",
-   "auditId"
-  ],
-  "additional": false
+  ]
  },
  "PlanDraft": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "monthlyPrice": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "seats": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "features": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    }
+   },
+   "description": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "name",
    "monthlyPrice",
    "seats",
    "features",
    "description"
-  ],
-  "props": [
-   "name",
-   "monthlyPrice",
-   "seats",
-   "features",
-   "description"
-  ],
-  "additional": false
+  ]
  },
  "PlanAdmin": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "plan": {
+    "$ref": "#/components/schemas/Plan"
+   },
+   "state": {
+    "type": "string",
+    "enum": [
+     "draft",
+     "published",
+     "archived"
+    ]
+   },
+   "affectedCount": {
+    "type": "integer",
+    "minimum": 0
+   }
+  },
   "required": [
    "plan",
    "state",
    "affectedCount"
-  ],
-  "props": [
-   "plan",
-   "state",
-   "affectedCount"
-  ],
-  "additional": false
+  ]
  },
  "PlanEdit": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "draft": {
+    "$ref": "#/components/schemas/PlanDraft"
+   }
+  },
   "required": [
    "version",
    "draft"
-  ],
-  "props": [
-   "version",
-   "draft"
-  ],
-  "additional": false
+  ]
  },
  "Publish": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "effectiveAt": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "audience": {
+    "type": "string",
+    "enum": [
+     "new",
+     "renewal"
+    ]
+   },
+   "reason": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "version",
    "effectiveAt",
    "audience",
    "reason"
-  ],
-  "props": [
-   "version",
-   "effectiveAt",
-   "audience",
-   "reason"
-  ],
-  "additional": false
+  ]
  },
  "Lead": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "source": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "industrySlug": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "maskedContact": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "consent": {
+    "type": "boolean"
+   },
+   "duplicate": {
+    "type": "boolean"
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "new",
+     "contacted",
+     "interested",
+     "closed"
+    ]
+   },
+   "assignedTo": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "followUpAt": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "note": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "id",
    "source",
@@ -1786,39 +3884,115 @@
    "duplicate",
    "status",
    "version"
-  ],
-  "props": [
-   "id",
-   "source",
-   "industrySlug",
-   "maskedContact",
-   "consent",
-   "duplicate",
-   "status",
-   "assignedTo",
-   "followUpAt",
-   "version",
-   "note"
-  ],
-  "additional": false
+  ]
  },
  "LeadUpdate": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "new",
+     "contacted",
+     "interested",
+     "closed"
+    ]
+   },
+   "assignedTo": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "followUpAt": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "optOut": {
+    "type": "boolean"
+   },
+   "note": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "version",
    "status",
    "optOut"
-  ],
-  "props": [
-   "version",
-   "status",
-   "assignedTo",
-   "followUpAt",
-   "optOut",
-   "note"
-  ],
-  "additional": false
+  ]
  },
  "IndustryInput": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "slug": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "summary": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "live",
+     "pilot",
+     "waitlist"
+    ]
+   },
+   "examples": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    }
+   },
+   "units": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    }
+   },
+   "widgets": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    }
+   },
+   "features": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    }
+   },
+   "fields": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Field"
+    }
+   }
+  },
   "required": [
    "slug",
    "name",
@@ -1829,21 +4003,39 @@
    "widgets",
    "features",
    "fields"
-  ],
-  "props": [
-   "slug",
-   "name",
-   "summary",
-   "status",
-   "examples",
-   "units",
-   "widgets",
-   "features",
-   "fields"
-  ],
-  "additional": false
+  ]
  },
  "Sector": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "industry": {
+    "$ref": "#/components/schemas/Industry"
+   },
+   "profile": {
+    "$ref": "#/components/schemas/Profile"
+   },
+   "trialCount": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "interestedCount": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "state": {
+    "type": "string",
+    "enum": [
+     "draft",
+     "published"
+    ]
+   }
+  },
   "required": [
    "industry",
    "profile",
@@ -1851,29 +4043,73 @@
    "interestedCount",
    "version",
    "state"
-  ],
-  "props": [
-   "industry",
-   "profile",
-   "trialCount",
-   "interestedCount",
-   "version",
-   "state"
-  ],
-  "additional": false
+  ]
  },
  "SectorEdit": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "changes": {
+    "$ref": "#/components/schemas/IndustryInput"
+   }
+  },
   "required": [
    "version",
    "changes"
-  ],
-  "props": [
-   "version",
-   "changes"
-  ],
-  "additional": false
+  ]
  },
  "FeedbackGroup": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "title": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "distinctBusinesses": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "sectors": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Metric"
+    }
+   },
+   "examples": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    }
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "received",
+     "reviewing",
+     "planned",
+     "live",
+     "closed"
+    ]
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   }
+  },
   "required": [
    "id",
    "title",
@@ -1882,119 +4118,279 @@
    "examples",
    "status",
    "version"
-  ],
-  "props": [
-   "id",
-   "title",
-   "distinctBusinesses",
-   "sectors",
-   "examples",
-   "status",
-   "version"
-  ],
-  "additional": false
+  ]
  },
  "Merge": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "targetId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "reason": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "version",
    "targetId",
    "reason"
-  ],
-  "props": [
-   "version",
-   "targetId",
-   "reason"
-  ],
-  "additional": false
+  ]
  },
  "FeedbackUpdate": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "received",
+     "reviewing",
+     "planned",
+     "live",
+     "closed"
+    ]
+   },
+   "publicDraft": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "version",
    "status"
-  ],
-  "props": [
-   "version",
-   "status",
-   "publicDraft"
-  ],
-  "additional": false
+  ]
  },
  "Case": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "ticket": {
+    "$ref": "#/components/schemas/Ticket"
+   },
+   "tenantId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "assigneeId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "priority": {
+    "type": "string",
+    "enum": [
+     "normal",
+     "urgent"
+    ]
+   },
+   "paymentRequestId": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
   "required": [
    "ticket",
    "tenantId",
    "priority"
-  ],
-  "props": [
-   "ticket",
-   "tenantId",
-   "assigneeId",
-   "priority",
-   "paymentRequestId"
-  ],
-  "additional": false
+  ]
  },
  "CaseUpdate": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "assigneeId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "priority": {
+    "type": "string",
+    "enum": [
+     "normal",
+     "urgent"
+    ]
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "open",
+     "waiting",
+     "resolved"
+    ]
+   }
+  },
   "required": [
    "version",
    "priority",
    "status"
-  ],
-  "props": [
-   "version",
-   "assigneeId",
-   "priority",
-   "status"
-  ],
-  "additional": false
+  ]
  },
  "StaffMessage": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "message": {
+    "$ref": "#/components/schemas/Message"
+   },
+   "visibility": {
+    "type": "string",
+    "enum": [
+     "customer",
+     "internal"
+    ]
+   }
+  },
   "required": [
    "message",
    "visibility"
-  ],
-  "props": [
-   "message",
-   "visibility"
-  ],
-  "additional": false
+  ]
  },
  "StaffPost": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "text": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   },
+   "visibility": {
+    "type": "string",
+    "enum": [
+     "customer",
+     "internal"
+    ]
+   }
+  },
   "required": [
    "text",
    "visibility"
-  ],
-  "props": [
-   "text",
-   "visibility"
-  ],
-  "additional": false
+  ]
  },
  "Metric": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "label": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "value": {
+    "type": "integer",
+    "minimum": 0
+   }
+  },
   "required": [
    "label",
    "value"
-  ],
-  "props": [
-   "label",
-   "value"
-  ],
-  "additional": false
+  ]
  },
  "Trend": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "date": {
+    "type": "string",
+    "format": "date"
+   },
+   "collections": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "refunds": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   }
+  },
   "required": [
    "date",
    "collections",
    "refunds"
-  ],
-  "props": [
-   "date",
-   "collections",
-   "refunds"
-  ],
-  "additional": false
+  ]
  },
  "Analytics": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "collections": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "refunds": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "net": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   },
+   "mrr": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "startedTrials": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "paidTrials": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "conversion": {
+    "anyOf": [
+     {
+      "type": "number"
+     },
+     {
+      "type": "null"
+     }
+    ]
+   },
+   "renewals": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "cancellations": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "series": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Trend"
+    }
+   },
+   "byIndustry": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Metric"
+    }
+   }
+  },
   "required": [
    "collections",
    "refunds",
@@ -2007,410 +4403,966 @@
    "cancellations",
    "series",
    "byIndustry"
-  ],
-  "props": [
-   "collections",
-   "refunds",
-   "net",
-   "mrr",
-   "startedTrials",
-   "paidTrials",
-   "conversion",
-   "renewals",
-   "cancellations",
-   "series",
-   "byIndustry"
-  ],
-  "additional": false
+  ]
  },
  "FlagDraft": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "key": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "enabled": {
+    "type": "boolean"
+   },
+   "audience": {
+    "type": "string",
+    "enum": [
+     "tenant",
+     "industry",
+     "plan"
+    ]
+   },
+   "targetId": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
   "required": [
    "key",
    "enabled",
    "audience",
    "targetId"
-  ],
-  "props": [
-   "key",
-   "enabled",
-   "audience",
-   "targetId"
-  ],
-  "additional": false
+  ]
  },
  "Flag": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "draft": {
+    "$ref": "#/components/schemas/FlagDraft"
+   },
+   "eligible": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "state": {
+    "type": "string",
+    "enum": [
+     "draft",
+     "live",
+     "reverted"
+    ]
+   }
+  },
   "required": [
    "id",
    "version",
    "draft",
    "eligible",
    "state"
-  ],
-  "props": [
-   "id",
-   "version",
-   "draft",
-   "eligible",
-   "state"
-  ],
-  "additional": false
+  ]
  },
  "Operator": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "role": {
+    "$ref": "#/components/schemas/OperatorRole"
+   },
+   "state": {
+    "type": "string",
+    "enum": [
+     "invited",
+     "active",
+     "revoked"
+    ]
+   },
+   "lastAccess": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   }
+  },
   "required": [
    "id",
    "name",
    "role",
    "state",
    "version"
-  ],
-  "props": [
-   "id",
-   "name",
-   "role",
-   "state",
-   "lastAccess",
-   "version"
-  ],
-  "additional": false
+  ]
  },
  "OperatorInvite": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "email": {
+    "type": "string",
+    "format": "email"
+   },
+   "role": {
+    "$ref": "#/components/schemas/OperatorRole"
+   }
+  },
   "required": [
    "email",
    "role"
-  ],
-  "props": [
-   "email",
-   "role"
-  ],
-  "additional": false
+  ]
  },
  "OperatorUpdate": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "role": {
+    "$ref": "#/components/schemas/OperatorRole"
+   },
+   "reason": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "version",
    "role",
    "reason"
-  ],
-  "props": [
-   "version",
-   "role",
-   "reason"
-  ],
-  "additional": false
+  ]
  },
  "PermissionGroup": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "role": {
+    "$ref": "#/components/schemas/OperatorRole"
+   },
+   "grants": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    }
+   }
+  },
   "required": [
    "role",
    "grants"
-  ],
-  "props": [
-   "role",
-   "grants"
-  ],
-  "additional": false
+  ]
  },
  "AuditDetail": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "event": {
+    "$ref": "#/components/schemas/Audit"
+   },
+   "beforeRedacted": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   },
+   "afterRedacted": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "event",
    "beforeRedacted",
    "afterRedacted"
-  ],
-  "props": [
-   "event",
-   "beforeRedacted",
-   "afterRedacted"
-  ],
-  "additional": false
+  ]
  },
  "Settings": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "title": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "supportContact": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "faq": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Faq"
+    }
+   },
+   "paymentInstructions": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   },
+   "announcement": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   },
+   "audience": {
+    "type": "string",
+    "enum": [
+     "all",
+     "trial",
+     "paid"
+    ]
+   },
+   "start": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "end": {
+    "type": "string",
+    "format": "date-time"
+   }
+  },
   "required": [
    "title",
    "supportContact",
    "faq",
    "paymentInstructions",
    "audience"
-  ],
-  "props": [
-   "title",
-   "supportContact",
-   "faq",
-   "paymentInstructions",
-   "announcement",
-   "audience",
-   "start",
-   "end"
-  ],
-  "additional": false
+  ]
  },
  "Config": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "settings": {
+    "$ref": "#/components/schemas/Settings"
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "draft",
+     "live"
+    ]
+   }
+  },
   "required": [
    "version",
    "settings",
    "status"
-  ],
-  "props": [
-   "version",
-   "settings",
-   "status"
-  ],
-  "additional": false
+  ]
  },
  "ConfigEdit": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "settings": {
+    "$ref": "#/components/schemas/Settings"
+   }
+  },
   "required": [
    "version",
    "settings"
-  ],
-  "props": [
-   "version",
-   "settings"
-  ],
-  "additional": false
+  ]
  },
  "Service": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "state": {
+    "type": "string",
+    "enum": [
+     "healthy",
+     "degraded",
+     "down",
+     "unknown"
+    ]
+   },
+   "checkedAt": {
+    "type": "string",
+    "format": "date-time"
+   }
+  },
   "required": [
    "name",
    "state"
-  ],
-  "props": [
-   "name",
-   "state",
-   "checkedAt"
-  ],
-  "additional": false
+  ]
  },
  "Health": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "services": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Service"
+    }
+   },
+   "measuredAt": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "lastBackup": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "lastRestoreTest": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "queueSize": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "failedCount": {
+    "type": "integer",
+    "minimum": 0
+   }
+  },
   "required": [
    "services",
    "measuredAt",
    "queueSize",
    "failedCount"
-  ],
-  "props": [
-   "services",
-   "measuredAt",
-   "lastBackup",
-   "lastRestoreTest",
-   "queueSize",
-   "failedCount"
-  ],
-  "additional": false
+  ]
  },
  "JobInfo": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "kind": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "state": {
+    "type": "string",
+    "enum": [
+     "queued",
+     "running",
+     "failed",
+     "done"
+    ]
+   },
+   "retryable": {
+    "type": "boolean"
+   },
+   "errorRef": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   }
+  },
   "required": [
    "id",
    "kind",
    "state",
    "retryable",
    "version"
-  ],
-  "props": [
-   "id",
-   "kind",
-   "state",
-   "retryable",
-   "errorRef",
-   "version"
-  ],
-  "additional": false
+  ]
  },
  "OperatorRole": {
-  "required": [],
-  "props": [],
-  "additional": null
+  "type": "string",
+  "enum": [
+   "owner",
+   "support",
+   "reviewer"
+  ]
  },
  "InfoPayment": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "instructions": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "instructions"
-  ],
-  "props": [
-   "instructions"
-  ],
-  "additional": false
+  ]
  },
  "ConfigPublish": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "reason": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   },
+   "verificationToken": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4096
+   }
+  },
   "required": [
    "version",
    "reason",
    "verificationToken"
-  ],
-  "props": [
-   "version",
-   "reason",
-   "verificationToken"
-  ],
-  "additional": false
+  ]
  },
  "StepUp": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "verificationToken": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4096
+   },
+   "expiresAt": {
+    "type": "string",
+    "format": "date-time"
+   }
+  },
   "required": [
    "verificationToken",
    "expiresAt"
-  ],
-  "props": [
-   "verificationToken",
-   "expiresAt"
-  ],
-  "additional": false
+  ]
  },
  "OperatorAccept": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "token": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4096
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "password": {
+    "type": "string",
+    "minLength": 14,
+    "maxLength": 128,
+    "writeOnly": true
+   }
+  },
   "required": [
    "token",
    "name",
    "password"
-  ],
-  "props": [
-   "token",
-   "name",
-   "password"
-  ],
-  "additional": false
+  ]
  },
  "ReviewAssignment": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "reviewerId": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
   "required": [
    "version",
    "reviewerId"
-  ],
-  "props": [
-   "version",
-   "reviewerId"
-  ],
-  "additional": false
+  ]
  },
  "BusinessMember": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "membership": {
+    "$ref": "#/components/schemas/MembershipInfo"
+   },
+   "userId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "contactMasked": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
   "required": [
    "membership",
    "userId",
    "contactMasked"
-  ],
-  "props": [
-   "membership",
-   "userId",
-   "contactMasked"
-  ],
-  "additional": false
+  ]
  },
  "PasswordChange": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "currentPassword": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 128
+   },
+   "newPassword": {
+    "type": "string",
+    "minLength": 10,
+    "maxLength": 128,
+    "writeOnly": true
+   }
+  },
   "required": [
    "currentPassword",
    "newPassword"
-  ],
-  "props": [
-   "currentPassword",
-   "newPassword"
-  ],
-  "additional": false
+  ]
  },
  "Session": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "device": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "lastSeenAt": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "current": {
+    "type": "boolean"
+   }
+  },
   "required": [
    "id",
    "device",
    "lastSeenAt",
    "current"
-  ],
-  "props": [
-   "id",
-   "device",
-   "lastSeenAt",
-   "current"
-  ],
-  "additional": false
+  ]
  },
  "Rollout": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "changes": {
+    "$ref": "#/components/schemas/FlagDraft"
+   }
+  },
   "required": [
    "version",
    "changes"
-  ],
-  "props": [
-   "version",
-   "changes"
-  ],
-  "additional": false
+  ]
  },
  "PaidRefund": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "amount": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "reference": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "reason": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
   "required": [
    "version",
    "amount",
    "reference",
    "reason"
-  ],
-  "props": [
-   "version",
-   "amount",
-   "reference",
-   "reason"
-  ],
-  "additional": false
+  ]
  },
  "FinanceRefund": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "id": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "amount": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,11})\\.[0-9]{2}$",
+    "description": "EGP, nonnegative, exactly two decimal digits"
+   },
+   "at": {
+    "type": "string",
+    "format": "date-time"
+   }
+  },
   "required": [
    "id",
    "amount",
    "at"
-  ],
-  "props": [
-   "id",
-   "amount",
-   "at"
-  ],
-  "additional": false
+  ]
  },
  "Currency": {
-  "required": [],
-  "props": [],
-  "additional": null
+  "type": "string",
+  "enum": [
+   "EGP"
+  ]
  },
  "Statement": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "side": {
+    "type": "string",
+    "enum": [
+     "customer",
+     "supplier"
+    ]
+   },
+   "opening": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   },
+   "closing": {
+    "type": "string",
+    "pattern": "^-?(0|[1-9][0-9]{0,11})\\.[0-9]{2}$"
+   },
+   "entries": {
+    "type": "array",
+    "items": {
+     "$ref": "#/components/schemas/Entry"
+    },
+    "maxItems": 100
+   }
+  },
   "required": [
    "side",
    "opening",
    "closing",
    "entries"
-  ],
-  "props": [
-   "side",
-   "opening",
-   "closing",
-   "entries"
-  ],
-  "additional": false
+  ]
  },
  "MerchantRequest": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "request": {
+    "$ref": "#/components/schemas/RequestRow"
+   },
+   "planId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "reference": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "channel": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "paidAt": {
+    "type": "string",
+    "format": "date-time"
+   }
+  },
   "required": [
    "request",
    "planId",
    "reference",
    "channel",
    "paidAt"
-  ],
-  "props": [
-   "request",
-   "planId",
-   "reference",
-   "channel",
-   "paidAt"
-  ],
-  "additional": false
+  ]
  },
  "Demo": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "product": {
+    "$ref": "#/components/schemas/Product"
+   },
+   "purchase": {
+    "$ref": "#/components/schemas/QuickPurchase"
+   },
+   "sale": {
+    "$ref": "#/components/schemas/QuickSale"
+   }
+  },
   "required": [
    "product",
    "purchase",
    "sale"
-  ],
-  "props": [
-   "product",
-   "purchase",
-   "sale"
-  ],
-  "additional": false
+  ]
  },
  "Contact": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "contact": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "consent": {
+    "type": "boolean"
+   }
+  },
   "required": [
    "contact",
    "consent"
-  ],
-  "props": [
-   "contact",
-   "consent"
-  ],
-  "additional": false
+  ]
+ },
+ "OperatorReset": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "token": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4096
+   },
+   "password": {
+    "type": "string",
+    "minLength": 14,
+    "maxLength": 128,
+    "writeOnly": true
+   }
+  },
+  "required": [
+   "token",
+   "password"
+  ]
+ },
+ "StepUpInput": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "password": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 128,
+    "writeOnly": true
+   }
+  },
+  "required": [
+   "password"
+  ]
+ },
+ "ProfileUpdate": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
+  "required": [
+   "name"
+  ]
+ },
+ "AdminAccountInput": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "identifier": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "temporaryPassword": {
+    "type": "string",
+    "minLength": 10,
+    "maxLength": 128,
+    "writeOnly": true
+   },
+   "businessName": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "industrySlug": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   }
+  },
+  "required": [
+   "name",
+   "identifier",
+   "temporaryPassword",
+   "businessName",
+   "industrySlug"
+  ]
+ },
+ "AdminAccount": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "userId": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "identifier": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 240
+   },
+   "active": {
+    "type": "boolean"
+   },
+   "mustChangePassword": {
+    "type": "boolean"
+   },
+   "business": {
+    "$ref": "#/components/schemas/Business"
+   },
+   "subscription": {
+    "$ref": "#/components/schemas/Subscription"
+   }
+  },
+  "required": [
+   "userId",
+   "name",
+   "identifier",
+   "active",
+   "mustChangePassword",
+   "business",
+   "subscription"
+  ]
+ },
+ "UserStatusInput": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "active": {
+    "type": "boolean"
+   },
+   "reason": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
+  "required": [
+   "active",
+   "reason"
+  ]
+ },
+ "SubscriptionAdjust": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "version": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 99999999
+   },
+   "state": {
+    "type": "string",
+    "enum": [
+     "trial",
+     "active",
+     "expired",
+     "cancelled"
+    ]
+   },
+   "end": {
+    "type": "string",
+    "format": "date"
+   },
+   "reason": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 4000
+   }
+  },
+  "required": [
+   "version",
+   "state",
+   "end",
+   "reason"
+  ]
  }
 }

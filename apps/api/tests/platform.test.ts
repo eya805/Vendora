@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { setup, makeTenant, key, auth } from './helpers.js';
+import { setup, makeTenant, makeAdmin, key, auth } from './helpers.js';
 
 let db:any, req:any, token:string, tenantId:string, productId:string;
 beforeAll(async()=>{
@@ -111,12 +111,8 @@ describe('billing manual flow + operator scope',()=>{
       .send({planId:plan.id,planVersion:plan.version,channel:'instapay',reference:'REF-123',amount:plan.monthlyPrice,paidAt:new Date().toISOString(),fileId});
     expect(created.status).toBe(200);
     expect(created.body.data.status).toBe('pending');
-    // operator auth with OTP
-    const login=await req.post('/api/v1/admin/auth/login').send({email:'owner@supplier.local',password:'operator123'});
-    expect(login.status).toBe(200);
-    const verify=await req.post('/api/v1/admin/auth/verify').send({challengeId:login.body.data.challengeId,code:'123456'});
-    expect(verify.status).toBe(200);
-    const opToken=verify.body.data.accessToken;
+    // password-only operator login, bootstrapped from explicit values
+    const {token:opToken}=await makeAdmin(db,req);
     // scope separation
     expect((await req.get('/api/v1/admin/overview').set(auth(token))).status).toBe(403);
     expect((await req.get('/api/v1/products').set(auth(opToken))).status).toBe(403);
@@ -124,6 +120,13 @@ describe('billing manual flow + operator scope',()=>{
     expect(queue.status).toBe(200);
     const row=queue.body.data.find((r:any)=>r.request.id===created.body.data.id);
     expect(row).toBeTruthy();
+    const overview=await req.get('/api/v1/admin/overview').set(auth(opToken));
+    expect(overview.status).toBe(200);
+    expect(overview.body.data.queue).toHaveLength(1);
+    expect(overview.body.data.queue[0].request.id).toBe(created.body.data.id);
+    expect(overview.body.data.queue[0].tenantId).toBe(tenantId);
+    expect(overview.body.data.queue[0].businessName).toBeTruthy();
+    expect(overview.body.data.queue[0].label).toBeUndefined();
     const matched=await req.post(`/api/v1/admin/payments/${created.body.data.id}/match`).set(auth(opToken)).set('Idempotency-Key',key())
       .send({version:row.request.version,receivingEntryRef:'ENTRY-1',amount:plan.monthlyPrice,receivedAt:new Date().toISOString()});
     expect(matched.status).toBe(200);

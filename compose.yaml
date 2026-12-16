@@ -1,16 +1,19 @@
+# Local development database only. No password lives in this file:
+# put POSTGRES_PASSWORD in a root .env (git-ignored) or export it in your
+# shell, and use the same value inside DATABASE_URL in apps/api/.env.
 services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: supplier
-      POSTGRES_USER: supplier
-      POSTGRES_PASSWORD: supplier_local_only
+      POSTGRES_DB: ${POSTGRES_DB:-supplier}
+      POSTGRES_USER: ${POSTGRES_USER:-supplier}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in a root .env or your shell}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - supplier_pg:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U supplier -d supplier"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-supplier} -d ${POSTGRES_DB:-supplier}"]
       interval: 3s
       timeout: 3s
       retries: 20

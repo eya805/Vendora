@@ -51,6 +51,48 @@ export interface PaymentQuery {
   order?: 'oldest' | 'newest'; cursor?: string; limit?: number;
 }
 
+/* ---- Identity, workspace and platform admin (binding API contract) ---- */
+
+/** GET /public/industries. Only slug+name are relied on; the rest is optional in the UI. */
+export interface Industry {
+  id?: string; slug: string; name: string; summary?: string;
+  status?: 'live' | 'pilot' | 'waitlist' | string; examples?: string[];
+}
+export interface AuthResult { accessToken: string; expiresAt: string; userId: string; tenantId?: string }
+export interface Access { membershipId: string; businessName: string; tenantId: string; role: string }
+export interface Me { id: string; name: string; identifier: string; mustChangePassword: boolean; memberships: Access[] }
+export interface Business { id: string; name: string; industrySlug: string; currency?: string; timeZone?: string; version: number }
+export interface Member { id: string; userId: string; name: string; role: string; active: boolean; version: number }
+export interface IndustryProfile {
+  slug: string; name: string; description?: string; units?: string[];
+  fields?: unknown[]; widgets?: string[]; features?: string[];
+}
+export interface Workspace {
+  tenant: Business; member: Member; permissions: string[]; capabilities: string[];
+  profile: IndustryProfile; subscription: Subscription;
+}
+export interface UserSession { id: string; device: string; lastSeenAt: string; current: boolean }
+export interface Ok { ok: boolean }
+
+export interface OperatorSession { accessToken: string; expiresAt: string; operatorId: string; role: string; permissions: string[] }
+export interface MembershipInfo { id: string; tenantId: string; businessName: string; role: string; active: boolean; version: number }
+export interface UserSummary {
+  id: string; code: string; name: string; maskedContact: string; lastLogin?: string;
+  active: boolean; mustChangePassword: boolean; memberships: MembershipInfo[];
+}
+export interface AdminBusiness {
+  id: string; code: string; name: string; industrySlug: string; ownerMasked?: string;
+  status: 'active' | 'suspended' | string; version: number; subscription?: Subscription;
+}
+export interface AdminAccountCreate { name: string; identifier: string; temporaryPassword: string; businessName: string; industrySlug: string }
+export interface AdminAccountResult {
+  userId: string; name: string; identifier: string; active: boolean; mustChangePassword: boolean;
+  business: Business & { status?: string }; subscription: Subscription;
+}
+export type SubscriptionState = Subscription['state'];
+/** Admin list rows may also carry a business name; the UI falls back to a lookup. */
+export interface AdminSubscription extends Subscription { businessName?: string }
+
 export interface VendoraApi {
   getProducts(query?: ProductQuery): Promise<Envelope<Product[]>>;
   postProducts(body: ProductCreate, idempotencyKey: string): Promise<Envelope<Product>>;

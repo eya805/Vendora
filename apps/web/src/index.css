@@ -30,3 +30,12 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise .18s ease-out; }
 @media (prefers-reduced-motion: reduce) { .rise, .animate-pulse, .animate-spin { animation: none; } }
+
+/* Home page scroll reveal (IntersectionObserver adds .is-visible) */
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity .55s ease-out, transform .55s ease-out; }
+.reveal.is-visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  html { scroll-behavior: auto; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

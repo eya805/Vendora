@@ -1,10 +1,13 @@
-process.env.OPERATOR_DEMO_OTP='123456';
+// Local test-only values. Production has no defaults: JWT_SECRET and
+// DATABASE_URL are required, and no operator is seeded anywhere.
 process.env.JWT_SECRET='test-secret-at-least-32-characters-long';
+process.env.UPLOAD_DIR=`/tmp/vendora-api-tests-${process.pid}`;
 import request from 'supertest';
 import { randomUUID } from 'node:crypto';
 import { createPgliteDb, type Db } from '../src/db/client.js';
 import { createApp } from '../src/app.js';
 import { seedPlatform } from '../src/db/seed-data.js';
+import { bootstrapAdmin } from '../src/db/bootstrap-admin.js';
 
 export async function setup(){
   const db=await createPgliteDb();
@@ -13,6 +16,14 @@ export async function setup(){
   return {db,app,req:request(app)};
 }
 export const key=()=>randomUUID();
+export const WEB={'X-Vendora-Client':'web'};
+export const ADMIN={email:'admin@test.local',name:'مشغّل الاختبار',password:'test-admin-password-14'};
+export async function makeAdmin(db:Db,req:any){
+  await bootstrapAdmin(db,ADMIN);
+  const login=await req.post('/api/v1/admin/auth/login').send({email:ADMIN.email,password:ADMIN.password});
+  if(login.status!==200)throw new Error('admin login '+JSON.stringify(login.body));
+  return {token:login.body.data.accessToken,operatorId:login.body.data.operatorId,login};
+}
 export async function makeTenant(req:any,email='hazem@test.local'){
   const reg=await req.post('/api/v1/auth/register').set('Idempotency-Key',key())
     .send({name:'حازم',identifier:email,password:'password123'});

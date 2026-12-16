@@ -256,8 +256,8 @@
         "paidAt": "2026-12-16T12:00:00Z",
         "expected": "249.00",
         "matched": true,
-        "start": "2027-01-01T00:00:00+02:00",
-        "end": "2027-02-01T00:00:00+02:00",
+        "start": "2027-01-01",
+        "end": "2027-02-01",
         "internalNotes": []
       },
       "meta": {
@@ -280,8 +280,8 @@
     },
     "body": {
       "version": 2,
-      "expectedStart": "2027-01-01T00:00:00+02:00",
-      "expectedEnd": "2027-02-01T00:00:00+02:00"
+      "expectedStart": "2027-01-01",
+      "expectedEnd": "2027-02-01"
     },
     "status": 200,
     "response": {
@@ -301,8 +301,8 @@
           "planId": "11000000-0000-4100-8100-000000000006",
           "planVersion": 2,
           "state": "active",
-          "start": "2026-12-01T00:00:00+02:00",
-          "end": "2027-02-01T00:00:00+02:00",
+          "start": "2026-12-01",
+          "end": "2027-02-01",
           "version": 4
         },
         "auditId": "11000000-0000-4100-8100-000000000012"
@@ -327,8 +327,8 @@
     },
     "body": {
       "version": 2,
-      "expectedStart": "2027-01-01T00:00:00+02:00",
-      "expectedEnd": "2027-02-01T00:00:00+02:00"
+      "expectedStart": "2027-01-01",
+      "expectedEnd": "2027-02-01"
     },
     "status": 409,
     "response": {
@@ -354,8 +354,8 @@
     },
     "body": {
       "version": 2,
-      "expectedStart": "2027-01-01T00:00:00+02:00",
-      "expectedEnd": "2027-02-01T00:00:00+02:00"
+      "expectedStart": "2027-01-01",
+      "expectedEnd": "2027-02-01"
     },
     "status": 403,
     "response": {

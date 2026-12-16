@@ -1,8 +1,8 @@
 
 # مرجع عمليات الواجهة والباك إند
 
-العقد v1 • 180 عملية على 155 مسارًا. كل المسارات أدناه بعد `/api/v1`. الحرف A مع رقم يشير إلى شاشة إدارة المنصة.
-`*` قبل النوع تعني قائمة. كل نتيجة ناجحة داخل `data` ومعها `meta.requestId`. الحالة 200 إلا إذا ذُكر 202. عمود المفتاح يحدد إلزام `Idempotency-Key`. مسارات الجلسة ذات صلاحية `refresh` تتطلب كوكي النطاق وترويسة `X-CSRF-Token`. علامة الاستفهام تعني معامل بحث اختياري.
+العقد v1 • 182 عملية على 156 مسارًا. كل المسارات أدناه بعد `/api/v1`. الحرف A مع رقم يشير إلى شاشة إدارة المنصة.
+`*` قبل النوع تعني قائمة. كل نتيجة ناجحة داخل `data` ومعها `meta.requestId`. الحالة 200 إلا إذا ذُكر 202. عمود المفتاح يحدد إلزام `Idempotency-Key`. مسارات الجلسة ذات صلاحية `refresh` تتطلب كوكي النطاق وترويسة `X-Vendora-Client: web`، وتتحقق من `Origin` عند وجوده ومن `X-CSRF-Token` إذا أُرسلت. علامة الاستفهام تعني معامل بحث اختياري.
 التعريفات والقيم المسموحة في `openapi.yaml`. ابحث باسم العملية في `api.d.ts` للوصول للنوع المطابق. العناوين بجانب الأكواد A01 إلى A19 مسارات React، وتحت كل عنوان طلبات Express.
 
 ## P0 · التجربة المحلية
@@ -50,6 +50,7 @@
 | تجديد وتدوير الجلسة<br>`postAuthRefresh` | `POST /auth/refresh` | `-` → `AuthResult` | `refresh` | — |
 | إنهاء الجلسة<br>`postAuthLogout` | `POST /auth/logout` | `-` → `Ok` | `refresh` | — |
 | المستخدم وعضوياته<br>`getMe` | `GET /me` | `-` → `Identity` | `session` | — |
+| تعديل الاسم في الملف الشخصي<br>`patchMe` | `PATCH /me` | `ProfileUpdate` → `Identity` | `session` | — |
 | إنشاء نشاط وتجربته<br>`postBusinesses` | `POST /businesses` | `CreateBusiness` → `Business` | `session` | نعم |
 | التحقق من العضوية وإصدار توكن للنشاط<br>`postAuthSwitchTenant` | `POST /auth/switch-tenant` | `Choice` → `AuthResult` | `session` | — |
 | قبول الدعوة بعد التحقق<br>`postInvitationsAccept` | `POST /invitations/accept` | `Accept` → `Member` | `session` | نعم |
@@ -169,15 +170,13 @@
 
 | العملية | المسار | المدخل والنتيجة | الصلاحية | مفتاح |
 |---|---|---|---|---|
-| دخول المشغّل<br>`postAdminAuthLogin` | `POST /admin/auth/login` | `AdminLogin` → `Challenge` | `public` | — |
-| التحقق الثاني<br>`postAdminAuthVerify` | `POST /admin/auth/verify` | `Verify` → `OperatorSession` | `public` | — |
+| دخول المشغّل بكلمة السر مباشرة<br>`postAdminAuthLogin` | `POST /admin/auth/login` | `AdminLogin` → `OperatorSession` | `public` | — |
 | استعادة حساب إداري<br>`postAdminAuthRecovery` | `POST /admin/auth/recovery` | `Recovery` → `Ok` | `public` | — |
-| إعادة تعيين مع بقاء التحقق الثاني<br>`postAdminAuthReset` | `POST /admin/auth/reset` | `Reset` → `Ok` | `public` | — |
-| تفعيل دعوة مشغّل<br>`postAdminAuthAccept` | `POST /admin/auth/accept` | `OperatorAccept` → `Challenge` | `public` | — |
+| إعادة تعيين كلمة سر المشغّل<br>`postAdminAuthReset` | `POST /admin/auth/reset` | `OperatorReset` → `Ok` | `public` | — |
+| تفعيل دعوة مشغّل<br>`postAdminAuthAccept` | `POST /admin/auth/accept` | `OperatorAccept` → `OperatorSession` | `public` | — |
 | تجديد جلسة مشغّل<br>`postAdminAuthRefresh` | `POST /admin/auth/refresh` | `-` → `OperatorSession` | `refresh` | — |
 | إنهاء جلسة مشغّل<br>`postAdminAuthLogout` | `POST /admin/auth/logout` | `-` → `Ok` | `refresh` | — |
-| بدء إعادة تحقق<br>`postAdminAuthStepUp` | `POST /admin/auth/step-up` | `-` → `Challenge` | `operator.self` | — |
-| إثبات حديث لنشر الإعدادات<br>`postAdminAuthStepUpVerify` | `POST /admin/auth/step-up/verify` | `Verify` → `StepUp` | `operator.self` | — |
+| إعادة إدخال كلمة السر لإثبات حديث<br>`postAdminAuthStepUp` | `POST /admin/auth/step-up` | `StepUpInput` → `StepUp` | `operator.self` | — |
 
 
 ### A03 · إدارة الأنشطة `/admin/businesses`
@@ -205,6 +204,8 @@
 | العضويات حسب النشاط<br>`getAdminUsersId` | `GET /admin/users/{id}` | `-` → `UserSummary` | `user.read` | — |
 | إنهاء جلسات الشخص<br>`postAdminUsersIdRevokeSessions` | `POST /admin/users/{id}/revoke-sessions` | `Reason` → `Ok` | `user.manage` | نعم |
 | سحب عضوية واحدة<br>`postAdminMembershipsIdRevoke` | `POST /admin/memberships/{id}/revoke` | `Change` → `MembershipInfo` | `user.manage` | نعم |
+| إنشاء حساب مورّد ونشاطه وتجربته<br>`postAdminAccounts` | `POST /admin/accounts` | `AdminAccountInput` → `AdminAccount` | `user.manage` | نعم |
+| إيقاف أو تفعيل مستخدم مع إبطال جلساته<br>`postAdminUsersIdStatus` | `POST /admin/users/{id}/status` | `UserStatusInput` → `UserSummary` | `user.manage` | نعم |
 
 
 ### A06 · الاشتراكات `/admin/subscriptions`
@@ -213,6 +214,7 @@
 |---|---|---|---|---|
 | الاشتراكات والتجديد<br>`getAdminSubscriptions` | `GET /admin/subscriptions`<br>`tenantId?, state?, planId?, cursor?, limit?` | `-` → `*Subscription` | `subscription.read` | — |
 | تمديد التجربة بسبب وتاريخ<br>`postAdminSubscriptionsIdExtendTrial` | `POST /admin/subscriptions/{id}/extend-trial` | `Extend` → `Subscription` | `subscription.manage` | نعم |
+| تعديل حالة الاشتراك ونهايته بسبب<br>`postAdminSubscriptionsIdAdjust` | `POST /admin/subscriptions/{id}/adjust` | `SubscriptionAdjust` → `Subscription` | `subscription.manage` | نعم |
 
 
 ### A07 · طلبات الدفع `/admin/payments`

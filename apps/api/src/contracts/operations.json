@@ -71,6 +71,23 @@
   "status": 200
  },
  {
+  "operationId": "postAdminAccounts",
+  "method": "POST",
+  "path": "/admin/accounts",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "user.manage",
+  "idempotency": true,
+  "request": "AdminAccountInput",
+  "response": "AdminAccount",
+  "array": false,
+  "summary": "إنشاء حساب مورّد ونشاطه وتجربته",
+  "params": [
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
   "operationId": "getAdminAudit",
   "method": "GET",
   "path": "/admin/audit",
@@ -120,7 +137,7 @@
   "permission": "public",
   "idempotency": false,
   "request": "OperatorAccept",
-  "response": "Challenge",
+  "response": "OperatorSession",
   "array": false,
   "summary": "تفعيل دعوة مشغّل",
   "params": [],
@@ -135,9 +152,9 @@
   "permission": "public",
   "idempotency": false,
   "request": "AdminLogin",
-  "response": "Challenge",
+  "response": "OperatorSession",
   "array": false,
-  "summary": "دخول المشغّل",
+  "summary": "دخول المشغّل بكلمة السر مباشرة",
   "params": [],
   "status": 200
  },
@@ -154,6 +171,7 @@
   "array": false,
   "summary": "إنهاء جلسة مشغّل",
   "params": [
+   "X-Vendora-Client",
    "X-CSRF-Token"
   ],
   "status": 200
@@ -186,6 +204,7 @@
   "array": false,
   "summary": "تجديد جلسة مشغّل",
   "params": [
+   "X-Vendora-Client",
    "X-CSRF-Token"
   ],
   "status": 200
@@ -198,10 +217,10 @@
   "scope": "public",
   "permission": "public",
   "idempotency": false,
-  "request": "Reset",
+  "request": "OperatorReset",
   "response": "Ok",
   "array": false,
-  "summary": "إعادة تعيين مع بقاء التحقق الثاني",
+  "summary": "إعادة تعيين كلمة سر المشغّل",
   "params": [],
   "status": 200
  },
@@ -213,40 +232,10 @@
   "scope": "operator",
   "permission": "operator.self",
   "idempotency": false,
-  "request": null,
-  "response": "Challenge",
-  "array": false,
-  "summary": "بدء إعادة تحقق",
-  "params": [],
-  "status": 200
- },
- {
-  "operationId": "postAdminAuthStepUpVerify",
-  "method": "POST",
-  "path": "/admin/auth/step-up/verify",
-  "phase": "P1",
-  "scope": "operator",
-  "permission": "operator.self",
-  "idempotency": false,
-  "request": "Verify",
+  "request": "StepUpInput",
   "response": "StepUp",
   "array": false,
-  "summary": "إثبات حديث لنشر الإعدادات",
-  "params": [],
-  "status": 200
- },
- {
-  "operationId": "postAdminAuthVerify",
-  "method": "POST",
-  "path": "/admin/auth/verify",
-  "phase": "P1",
-  "scope": "public",
-  "permission": "public",
-  "idempotency": false,
-  "request": "Verify",
-  "response": "OperatorSession",
-  "array": false,
-  "summary": "التحقق الثاني",
+  "summary": "إعادة إدخال كلمة السر لإثبات حديث",
   "params": [],
   "status": 200
  },
@@ -903,6 +892,24 @@
   "status": 200
  },
  {
+  "operationId": "postAdminSubscriptionsIdAdjust",
+  "method": "POST",
+  "path": "/admin/subscriptions/{id}/adjust",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "subscription.manage",
+  "idempotency": true,
+  "request": "SubscriptionAdjust",
+  "response": "Subscription",
+  "array": false,
+  "summary": "تعديل حالة الاشتراك ونهايته بسبب",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
   "operationId": "postAdminSubscriptionsIdExtendTrial",
   "method": "POST",
   "path": "/admin/subscriptions/{id}/extend-trial",
@@ -1159,6 +1166,24 @@
   "status": 200
  },
  {
+  "operationId": "postAdminUsersIdStatus",
+  "method": "POST",
+  "path": "/admin/users/{id}/status",
+  "phase": "P1",
+  "scope": "operator",
+  "permission": "user.manage",
+  "idempotency": true,
+  "request": "UserStatusInput",
+  "response": "UserSummary",
+  "array": false,
+  "summary": "إيقاف أو تفعيل مستخدم مع إبطال جلساته",
+  "params": [
+   "id",
+   "Idempotency-Key"
+  ],
+  "status": 200
+ },
+ {
   "operationId": "getAudit",
   "method": "GET",
   "path": "/audit",
@@ -1221,6 +1246,7 @@
   "array": false,
   "summary": "إنهاء الجلسة",
   "params": [
+   "X-Vendora-Client",
    "X-CSRF-Token"
   ],
   "status": 200
@@ -1238,6 +1264,7 @@
   "array": false,
   "summary": "تجديد وتدوير الجلسة",
   "params": [
+   "X-Vendora-Client",
    "X-CSRF-Token"
   ],
   "status": 200
@@ -1631,6 +1658,21 @@
   "response": "Identity",
   "array": false,
   "summary": "المستخدم وعضوياته",
+  "params": [],
+  "status": 200
+ },
+ {
+  "operationId": "patchMe",
+  "method": "PATCH",
+  "path": "/me",
+  "phase": "P1",
+  "scope": "user",
+  "permission": "session",
+  "idempotency": false,
+  "request": "ProfileUpdate",
+  "response": "Identity",
+  "array": false,
+  "summary": "تعديل الاسم في الملف الشخصي",
   "params": [],
   "status": 200
  },
