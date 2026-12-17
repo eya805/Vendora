@@ -33,7 +33,9 @@
 - استورد الريبو وسيب **Root Directory هو جذر الريبو**، مش `apps/web`،
   عشان الـworkspace والـlockfile ودالة `api/` يتشافوا.
 - `vercel.json` في الجذر مضبوط أصلًا ومش محتاج تعديل من اللوحة: تثبيت
-  `npm ci`، بناء الباك ثم الفرونت
+  `npm ci --include=dev` (لازم `--include=dev`: مع `NODE_ENV=production`
+  التثبيت العادي بيتخطى devDependencies فبيختفي `tsc` ويفشل البناء)،
+  بناء الباك ثم الفرونت
   (`npm run build -w @supplier/api && npm run build -w @supplier/web`)،
   المخرجات الثابتة `apps/web/dist`، دالة `api/index.mjs` بمهلة 60 ثانية
   و`includeFiles: apps/api/dist/**` (عشان JSON العقود والمبني كله يدخلوا
